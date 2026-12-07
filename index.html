@@ -170,6 +170,7 @@ function weights(I,parts){const l=new Array(48).fill(0),z1=Math.log(I.Na);
  const mx=Math.max(...l),e=l.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
 function futv(F){return LI.fut[`${F.T}|${F.W}|${RATES[F.R][2]}|${RATES[F.R][3]}`]}
 function hc(d){const h=P.hcal;if(!h)return 1;const x=Math.log(Math.max(d,2)),K=h.knots.map(Math.log);if(x<=K[0])return h.c[0];if(x>=K[3])return h.c[3];let j=0;while(x>K[j+1])j++;return Math.exp(Math.log(h.c[j])+(x-K[j])/(K[j+1]-K[j])*(Math.log(h.c[j+1])-Math.log(h.c[j])))}
+function hk(d,arr){const K=P.hcal.knots.map(Math.log),x=Math.log(Math.max(d,2));if(x<=K[0])return arr[0];if(x>=K[3])return arr[3];let j=0;while(x>K[j+1])j++;return arr[j]+(x-K[j])/(K[j+1]-K[j])*(arr[j+1]-arr[j])}
 function predict(I,w,F,hz){const n=I.n||2500,R=rng(777),Fv=futv(F),rf=Fv[2]+Fv[3]+Fv[4],slope=Math.exp(Fv[5]),z1=Math.log(I.Na),lnLa=Math.log(I.La);
  const Sz=[S[0][0]+S[0][1]*z1,S[1][0]+S[1][1]*z1],st=Sz[0]+Sz[1]*z1+s2,K=[Sz[0]/st,Sz[1]/st],P2=[[S[0][0]-K[0]*Sz[0],S[0][1]-K[0]*Sz[1]],[S[1][0]-K[1]*Sz[0],S[1][1]-K[1]*Sz[1]]],Lc=chol(P2);
  const cw=[];w.reduce((a,v,i)=>(cw[i]=a+v),0);const g=[0];for(let i=0;i<50;i++)g.push(Math.exp(Math.log(2)+(Math.log(hz)-Math.log(2))*i/49));
@@ -178,7 +179,7 @@ function predict(I,w,F,hz){const n=I.n||2500,R=rng(777),Fv=futv(F),rf=Fv[2]+Fv[3
   const L0=Math.min(Math.max(Math.exp(a+b*z1),.003),.9),Dt=I.Na/t48[h],eps=-SIG*ppfLog(Math.max(Math.log(R()||1e-12)+logsf(Math.log(Dt)/SIG),-700)),mm=H[h].T!=F.T?P.mult:1;
   k[i]=Math.max(Math.exp(eps)-Dt,1e-9)/rf/mm;const t0=Fv[0]+(a-M[h][0]),t1=Math.max(Fv[1]+(b-M[h][1]),.15),Ne=Math.exp(Math.min(Math.max((Math.log(L0)-t0)/t1,-20),16));{const Lt=1-(I.tgt||80)/100,cv=d=>Math.min(I.La+hc(d)*(Math.min(L0+mm*(Math.min(Math.exp(t0+t1*Math.log(Ne+d)),1)-L0),1)-I.La),1);let d=null,pv=cv(0),pd=0;if(pv>=Lt)d=0;else for(let j=1;j<G;j++){const x=g[j];if(x>k[i])break;const v=cv(x);if(v>=Lt){d=pd+(Lt-pv)/Math.max(v-pv,1e-12)*(x-pd);break}pv=v;pd=x}if(d===null){const Lk=cv(Math.min(k[i],3000));d=Lk>=Lt?k[i]:k[i]+(Lt-Lk)/slope}t8[i]=d}
   for(let j=0;j<G;j++){const c0=Math.min(Math.exp(t0+t1*Math.log(Ne+g[j])),1),c=Math.min(I.La+hc(g[j])*(Math.min(L0+mm*(c0-L0),1)-I.La),1);C[j][i]=c;Z[j][i]=Math.min(Math.max(c*Math.exp(sd*gauss(R)),I.La),1)}}
- const med=[],lo=[],hi=[];for(let j=0;j<G;j++){const a=C[j].sort(),b=Z[j].sort();{const m_=100*(1-qt(a,.5)),bi=P.hcal?(g[j]<=250?0:g[j]<=500?1:g[j]<=1000?2:3):0,kd=P.hcal?P.hcal.kd[bi]:1,ku=P.hcal?P.hcal.ku[bi]:1;med.push(m_);lo.push(m_-kd*(m_-100*(1-qt(b,.9))));hi.push(Math.min(m_+ku*(100*(1-qt(b,.1))-m_),100*(1-I.La)))}}
+ const med=[],lo=[],hi=[];for(let j=0;j<G;j++){const a=C[j].sort(),b=Z[j].sort();{const m_=100*(1-qt(a,.5)),kd=P.hcal?hk(g[j],P.hcal.kd):1,ku=P.hcal?hk(g[j],P.hcal.ku):1;med.push(m_);lo.push(m_-kd*(m_-100*(1-qt(b,.9))));hi.push(Math.min(m_+ku*(100*(1-qt(b,.1))-m_),100*(1-I.La)))}}
  const ks=k.slice().sort(),t8s=t8.slice().sort();return{g,med,lo,hi,knee:[.1,.5,.9].map(p=>qt(ks,p)),slope,t80:[.1,.5,.9].map(p=>qt(t8s,p)),pre80:t8.reduce((a,v,i)=>a+(v<=k[i]?1:0),0)/n}}
 /* ---------- 파일 읽기 */
 function nums(text){return text.split(/\r?\n/).map(l=>l.trim().split(/[,;\t ]+/).map(Number)).filter(r=>r.length>=2&&r.every(x=>isFinite(x)))}
