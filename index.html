@@ -16,6 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR"
 .title{display:flex;align-items:center;gap:12px;background:var(--chrome);color:#e8eef2;padding:9px 14px;flex-wrap:wrap}
 .dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#e86b5f}.dots i+i{background:#f2bf4f}.dots i+i+i{background:#5fc26a}
 .title b{font-size:15px;letter-spacing:.2px}.title span{font-size:13px;color:#9fb3bf}
+.busy{display:inline-flex;align-items:center;gap:8px;background:#D9822B;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;margin-left:auto}.busy i{width:12px;height:12px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}.busy em{font-style:normal;opacity:.85;font-variant-numeric:tabular-nums}.busy+.tabs{margin-left:10px}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.busy i{animation:none}}tr.run td{background:light-dark(#e7f3f4,#13303a)}tr.run td:first-child::after{content:" … 분석 중";color:var(--teal);font-weight:700}
 .tabs{margin-left:auto;display:flex;gap:4px}.tabs button{font:inherit;font-size:13px;background:#24364a;color:#cfe0ea;border:0;border-radius:6px;padding:6px 14px;min-height:34px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--teal);color:#fff}
 .tool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
 .tb{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--win);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -66,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 </style></head><body>
 <div class="app">
  <div class="title"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><b>BatteryLife Analyzer</b><span>중고 셀 수명 예측 · KIT LG HG2</span>
-  <div class="tabs" role="tablist"><button role="tab" id="tCell" aria-selected="true">셀</button><button role="tab" id="tMod" aria-selected="false">모듈</button></div></div>
+  <span class="busy" id="busy" hidden role="status"><i></i><b id="busyT">분석 중</b><em id="busyS"></em></span><div class="tabs" role="tablist"><button role="tab" id="tCell" aria-selected="true">셀</button><button role="tab" id="tMod" aria-selected="false">모듈</button></div></div>
  <div class="tool"><button class="tb" id="gen" type="button">가상 셀 만들기</button><button class="tb" id="open" type="button">파일 열기…</button><input type="file" id="fileIn" accept=".csv,.txt" multiple hidden><input type="file" id="fileOne" accept=".csv,.txt" hidden>
   <button class="tb go" id="run" type="button" disabled>분석 ▶</button><button class="tb ans" id="reveal" type="button" disabled>정답 공개</button><span class="sep"></span>
   <div class="fut"><span>앞으로</span><b id="vT" style="color:var(--org);min-width:3em">25 °C</b><input type="range" id="fT" min="0" max="40" step="1" value="25" aria-label="앞으로 온도">
@@ -107,7 +108,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <div class="legend" id="lg"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#D9822B"/></svg>지금 SOH</span><span><svg width="16" height="10"><rect width="16" height="10" fill="var(--band)"/></svg>SOH 80 % 범위</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 3"/></svg>무릎 뒤 (예측 기울기)</span><span>▼ 예측 무릎 · 막대 = 80 % 범위</span><span id="lgT" hidden><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#D9822B" stroke-width="2" stroke-dasharray="1 3"/></svg>가상 셀의 실제 앞날</span></div>
     <p class="warn" id="warn"></p>
     <div class="res"><div><div class="k">1,000회 뒤 SOH</div><div class="num" id="rS">–</div><div class="k" id="rSb"></div></div><div><div class="k">무릎 예상 (누적)</div><div class="num" id="rK">–</div><div class="k" id="rKb"></div></div><div><div class="k">무릎 뒤 기울기</div><div class="num" id="rL">–</div><div class="k">SOH %p / 100회</div></div><div><div class="k">지금 SOH</div><div class="num" id="rN">–</div><div class="k" id="rNb"></div></div></div>
-    <div class="eol"><div class="eolh"><span>SOH</span><select id="tgt" aria-label="기준 SOH"><option>80</option><option>75</option><option>70</option></select><span>% 까지</span></div><div class="eolg"><div><div class="k">사이클 (EFC)</div><div class="num" id="eE">–</div><div class="k" id="eEb"></div></div><div><div class="k">실제 충방전 횟수</div><div class="num" id="eC">–</div><div class="k" id="eCb"></div></div><div><div class="k">운전 시간</div><div class="num" id="eH">–</div><div class="k" id="eHb"></div></div></div></div>
+    <div class="eol"><div class="eolh"><span>SOH</span><select id="tgt" aria-label="기준 SOH"><option>80</option><option>75</option><option>70</option></select><span>% 까지</span></div><div class="eolg"><div><div class="k">사이클 (EFC)</div><div class="num" id="eE">–</div><div class="k" id="eEb"></div></div><div><div class="k">실제 충방전 횟수</div><div class="num" id="eC">–</div><div class="k" id="eCb"></div></div><div><div class="k">운전 시간</div><div class="num" id="eH">–</div><div class="k" id="eHb"></div></div></div><p class="k" id="eAcc" style="margin:6px 0 0"></p></div>
     <div class="truth" id="truth"></div></section>
    <div class="pan on"><details><summary>어떻게 계산하나, 무엇을 믿으면 안 되나</summary>
     <p><b>EIS.</b> 측정 스펙트럼에 인덕턴스 + 저항 + 두 원호 모형을 맞춰(Nelder–Mead) 느린 원호의 저항 R1과 반응 시간 τ1을 얻고, 신품 기준(KIT <span id="nRef"></span>셀 첫 측정의 주파수별 중앙)과 비교합니다. KIT 원래 맞춤과 변화량 차이는 0.02 이하로 확인했습니다.</p>
@@ -149,7 +150,7 @@ function nmRun(st,k){const{n,cost}=st;for(let t=0;t<k;t++){const o=st.F.map((f,i
  else if(fr<st.F[n-1]){st.X[n]=xr;st.F[n]=fr}
  else{const xc=fr<st.F[n]?c.map((v,j)=>v+.5*(xr[j]-v)):c.map((v,j)=>v+.5*(w[j]-v)),fc=cost(xc);if(fc<Math.min(fr,st.F[n])){st.X[n]=xc;st.F[n]=fc}else{for(let i=1;i<=n;i++){st.X[i]=st.X[i].map((v,j)=>st.X[0][j]+.5*(v-st.X[0][j]));st.F[i]=cost(st.X[i])}}}st.it++}
  const b=st.F.indexOf(Math.min(...st.F));return{x:st.X[b],f:st.F[b]}}
-function fitFull(d,x0s){const c=costOf(d);let best=null;for(const x0 of x0s){let st=nm(c,x0,[.4,.2,.3,.5,.3,.5,.5]),r=nmRun(st,2500);st=nm(c,r.x,[.1,.05,.1,.1,.1,.2,.2]);r=nmRun(st,2500);if(!best||r.f<best.f)best=r}return best}
+function fitFull(d,x0s,it){it=it||2500;const c=costOf(d);let best=null;for(const x0 of x0s){let st=nm(c,x0,[.4,.2,.3,.5,.3,.5,.5]),r=nmRun(st,it);st=nm(c,r.x,[.1,.05,.1,.1,.1,.2,.2]);r=nmRun(st,it);if(!best||r.f<best.f)best=r}return best}
 const REF={f:P.ref.f,re:P.ref.re,im:P.ref.im};
 const pRef=fitFull(REF,[10,30,80].map(f1=>[Math.log(20),Math.log(Math.max(Math.min(...REF.re)*.6,.5)),Math.log(2),Math.log(f1),Math.log(Math.max(Math.min(...REF.re)*.3,.3)),Math.log(3000),0])).x;
 /* ---------- 방전 곡선 봉우리 */
@@ -168,7 +169,7 @@ function weights(I,parts){const l=new Array(48).fill(0),z1=Math.log(I.Na);
  for(let h=0;h<48;h++){if(parts.speed){const mu=M[h][0]+M[h][1]*z1,v=S[0][0]+2*S[0][1]*z1+S[1][1]*z1*z1+s2;l[h]+=-.5*(Math.log(I.La)-mu)**2/v-.5*Math.log(v)}l[h]+=logsf((z1-Math.log(t48[h]))/SIG)}
  const mx=Math.max(...l),e=l.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
 function futv(F){return LI.fut[`${F.T}|${F.W}|${RATES[F.R][2]}|${RATES[F.R][3]}`]}
-function predict(I,w,F,hz){const n=2500,R=rng(777),Fv=futv(F),rf=Fv[2]+Fv[3]+Fv[4],slope=Math.exp(Fv[5]),z1=Math.log(I.Na),lnLa=Math.log(I.La);
+function predict(I,w,F,hz){const n=I.n||2500,R=rng(777),Fv=futv(F),rf=Fv[2]+Fv[3]+Fv[4],slope=Math.exp(Fv[5]),z1=Math.log(I.Na),lnLa=Math.log(I.La);
  const Sz=[S[0][0]+S[0][1]*z1,S[1][0]+S[1][1]*z1],st=Sz[0]+Sz[1]*z1+s2,K=[Sz[0]/st,Sz[1]/st],P2=[[S[0][0]-K[0]*Sz[0],S[0][1]-K[0]*Sz[1]],[S[1][0]-K[1]*Sz[0],S[1][1]-K[1]*Sz[1]]],Lc=chol(P2);
  const cw=[];w.reduce((a,v,i)=>(cw[i]=a+v),0);const g=[0];for(let i=0;i<70;i++)g.push(Math.exp(Math.log(2)+(Math.log(hz)-Math.log(2))*i/69));
  const G=g.length,C=g.map(()=>new Float64Array(n)),Z=g.map(()=>new Float64Array(n)),k=new Float64Array(n),t8=new Float64Array(n),sd=Math.sqrt(s2);
@@ -202,9 +203,11 @@ function files(R,c,Na,par){const Lt=Math.exp(c.ab[0]+c.ab[1]*Math.log(Na)),Lo=Ma
 function virtualCell(seed){const R=rng(seed),pool=H.map((h,i)=>i).filter(i=>hOK(H[i]));for(let t=0;t<400;t++){const c=drawCell(R,pool[Math.floor(R()*pool.length)]),Na=Math.round(c.kn*(.35+.45*R())),L=Math.exp(c.ab[0]+c.ab[1]*Math.log(Na));if(L>=.06&&L<=.2&&Na>=20)return{Na,blocks:[{...c,...files(R,c,Na,1)}]}}return null}
 function virtualModule(seed,nb){const R=rng(seed);for(let t=0;t<400;t++){const pool=H.map((h,i)=>i).filter(i=>hOK(H[i]));const h0=pool[Math.floor(R()*pool.length)],b=H[h0],up=TS[Math.min(3,TS.indexOf(b.T)+1)];
   const hs=[...Array(nb)].map((_,k)=>{const T=(k==1||(nb>4&&k==nb-2))&&up!=b.T&&R()<.85?up:b.T;return H.findIndex(y=>y.T==T&&y.lim==b.lim&&y.chg==b.chg&&y.dis==b.dis)}),cs=hs.map(h=>drawCell(R,h)),kmin=Math.min(...cs.map(c=>c.kn)),Na=Math.round(kmin*(.4+.4*R()));
-  const Ls=cs.map(c=>Math.exp(c.ab[0]+c.ab[1]*Math.log(Na)));if(Na>=20&&Ls.every(L=>L>=.04&&L<=.25))return{Na,blocks:cs.map(c=>({...c,...files(R,c,Na,3)}))}}return null}
+  const Ls=cs.map(c=>Math.exp(c.ab[0]+c.ab[1]*Math.log(Na)));if(Na>=20&&Ls.every(L=>L>=.04&&L<=.18))return{Na,blocks:cs.map(c=>({...c,...files(R,c,Na,3)}))}}return null}
 /* ---------- 상태 */
 const ST={mode:'cell',slots:[{}],truth:null};
+let busyT0=0,busyTick=null;const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+function setBusy(on,t){const b=$('busy');if(on){if(b.hidden){busyT0=performance.now();clearInterval(busyTick);busyTick=setInterval(()=>$('busyS').textContent=((performance.now()-busyT0)/1000).toFixed(1)+' 초',200)}b.hidden=false;$('busyT').textContent=t||'분석 중'}else{b.hidden=true;clearInterval(busyTick)}}
 function setStatus(t,p){$('st').textContent=t;if(p!=null)$('pg').style.width=(100*p)+'%'}
 function renderSlots(){if(ST.mode=='cell'){const s=ST.slots[0]||{};$('nEis').textContent=s.eisName||'EIS 파일 넣기';$('nDis').textContent=s.disName||'방전 곡선 파일 넣기';$('sEis').className='slot'+(s.eis?' ok':'');$('sDis').className='slot'+(s.dis?' ok':'')}
  else $('slots').innerHTML=ST.slots.map((s,i)=>`<div class="slot ${s.eis&&s.dis?'ok':''}" data-i="${i}" style="margin-bottom:6px"><span class="k">묶음 ${i+1}</span><button type="button" class="link nm" data-i="${i}" data-k="eis">${s.eisName?esc(s.eisName):'EIS 파일 넣기'}</button><button type="button" class="link nm" data-i="${i}" data-k="dis">${s.disName?esc(s.disName):'방전 곡선 파일 넣기'}</button></div>`).join('')+`<div class="two"><button class="tb" type="button" data-act="add">+ 묶음</button><button class="tb" type="button" data-act="del">− 묶음</button></div>`;
@@ -235,16 +238,16 @@ async function runCell(){const s=ST.slots[0],Na=+$('efc').value,par=Math.max(1,+
  setStatus('4/4 48가지 과거를 섞어 앞날 그리는 중…',.8);$('p4').classList.add('on');ST.blocks=[F];future(true);await sleep(200)}
 async function runModule(){const Na=+$('efc').value,par=Math.max(1,+$('par').value||1);if(!Na)throw new Error('BMS 누적 사용량(EFC)을 넣어 주세요.');const n=ST.slots.length;ST.blocks=[];
  $('mRows').innerHTML=ST.slots.map((s,i)=>`<tr class="pend" id="mr${i}"><td>묶음 ${i+1}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`).join('');$('p4').classList.remove('on');
- for(let i=0;i<n;i++){setStatus(`묶음 ${i+1}/${n}: EIS 원호 맞춤 → 온도 확률 → 봉우리`,i/n*.85);await sleep(60);const A=analyseData(ST.slots[i],Na,par),pf=fitFull(A.d,[pRef.slice(),pRef.map((v,j)=>j==3?v-1.2:v)]).x,F=finish(A,pf);ST.blocks.push(F);
+ for(let i=0;i<n;i++){setStatus(`묶음 ${i+1}/${n}: EIS 원호 맞춤 → 온도 확률 → 봉우리`,i/n*.85);setBusy(true,`분석 중 · 묶음 ${i+1}/${n}`);$('mr'+i).className='run';await frame();await sleep(30);const A=analyseData(ST.slots[i],Na,par);let ff=fitFull(A.d,[pRef.slice()],1200);if(ff.f>.02)ff=fitFull(A.d,[ff.x,pRef.map((v,j)=>j==3?v-1.2:v)],1200);const pf=ff.x,F=finish(A,pf);ST.blocks.push(F);
   const p=pT(F.w),best=p.indexOf(Math.max(...p));const tr=$('mr'+i);tr.className='';tr.cells[1].textContent=(100*(1-A.La)).toFixed(1)+' %';tr.cells[2].innerHTML=`<span class="mini"><u>${p.map(v=>`<i style="height:${Math.max(2,22*v)}px" title="${Math.round(100*v)}%"></i>`).join('')}</u></span> ${p.map(v=>Math.round(100*v)).join('·')}`;tr.cells[3].textContent=`${TS[best]} °C (${Math.round(100*p[best])}%)`;await sleep(250)}
- setStatus('모듈 곡선 계산 중…',.9);$('p4').classList.add('on');future(true)}
-async function analyse(){$('run').disabled=true;$('gen').disabled=true;$('reveal').disabled=true;$('truth').className='truth';$('lgT').hidden=true;ST.showTruth=false;
- try{ST.mode=='cell'?await runCell():await runModule();setStatus(ST.truth?'끝. 정답 공개로 숨긴 과거와 비교해 보세요.':'끝.',1);$('reveal').disabled=!ST.truth}catch(e){setStatus(e.message,0)}finally{$('run').disabled=false;$('gen').disabled=false}}
+ setStatus('모듈 곡선 계산 중…',.9);setBusy(true,'분석 중 · 모듈 곡선');await frame();await sleep(30);$('p4').classList.add('on');future(true)}
+async function analyse(){setBusy(true,'분석 중');$('run').disabled=true;$('gen').disabled=true;$('reveal').disabled=true;$('truth').className='truth';$('lgT').hidden=true;ST.showTruth=false;
+ try{ST.mode=='cell'?await runCell():await runModule();setStatus(ST.truth?'끝. 정답 공개로 숨긴 과거와 비교해 보세요.':'끝.',1);$('reveal').disabled=!ST.truth}catch(e){setStatus(e.message,0)}finally{$('run').disabled=false;$('gen').disabled=false;setBusy(false)}}
 /* ---------- 앞날 */
 function F_(){return{T:+$('fT').value,W:$('fW').value,R:+$('fR').value}}
-function future(reset){if(!ST.blocks||!ST.blocks.length)return;const F=F_();$('vT').textContent=F.T+' °C';
+function future(reset){if(!ST.blocks||!ST.blocks.length)return;const F=F_();ST.blocks.forEach(b=>{b.I.tgt=+$('tgt').value;b.I.n=ST.blocks.length>1?1500:2500});$('vT').textContent=F.T+' °C';
  if(reset){const k9=Math.max(...ST.blocks.map(b=>predict(b.I,b.w,F,3000).knee[2]));ST.hz=Math.min(3000,Math.max(1000,Math.ceil((k9+300)/100)*100))}
- const tg=+$('tgt').value;ST.blocks.forEach(b=>b.I.tgt=tg);ST.res=ST.blocks.map(b=>predict(b.I,b.w,F,ST.hz));const mod=ST.res.length>1,g=ST.res[0].g;
+ const tg=+$('tgt').value;ST.blocks.forEach(b=>{b.I.tgt=tg;b.I.n=ST.blocks.length>1?1500:2500});ST.res=ST.blocks.map(b=>predict(b.I,b.w,F,ST.hz));const mod=ST.res.length>1,g=ST.res[0].g;
  let r=ST.res[0],wi=0;if(mod){const med=g.map((_,j)=>Math.min(...ST.res.map(q=>q.med[j]))),lo=g.map((_,j)=>Math.min(...ST.res.map(q=>q.lo[j]))),hi=g.map((_,j)=>Math.min(...ST.res.map(q=>q.hi[j])));
   wi=ST.res.map((q,i)=>i).sort((a,b)=>ST.res[a].knee[1]-ST.res[b].knee[1])[0];r={g,med,lo,hi,knee:ST.res[wi].knee,slope:ST.res[wi].slope}}
  const Na=ST.blocks[0].Na,ip=a=>{const j=Math.max(1,g.findIndex(v=>v>=1000)),f=(1000-g[j-1])/(g[j]-g[j-1]);return a[j-1]+f*(a[j]-a[j-1])},cap=mod?ST.res.map((q,i)=>i).sort((a,b)=>ip(ST.res[a].med)-ip(ST.res[b].med))[0]:0;ST.r=r;ST.F=F;ST.weak=cap;ST.kneeB=wi;
@@ -258,7 +261,7 @@ function future(reset){if(!ST.blocks||!ST.blocks.length)return;const F=F_();$('v
  if(cur<=tg){$('eE').textContent='이미 도달';$('eEb').textContent=`지금 SOH ${cur.toFixed(1)} %`;$('eC').textContent='–';$('eCb').textContent='';$('eH').textContent='–';$('eHb').textContent=''}
  else{$('eE').textContent=f(q[1])+'회';$('eEb').textContent=`지금부터 · 누적 ${f(Na+q[1])} · 80 % ${f(q[0])}–${f(q[2])}`+(mod?` · 묶음 ${e.b+1}`:'')+(e.pre<.5?' · 무릎 뒤에 닿을 가능성 큼':'');
   $('eC').textContent=f(q[1]/DoD)+'회';$('eCb').textContent=`SOC ${WN[F.W]} 한 번 = ${DoD} EFC`;$('eH').textContent=f(q[1]*hpe)+'시간';$('eHb').textContent=`약 ${(q[1]*hpe/24).toFixed(0)}일 연속 · 충전 ${RATES[F.R][0]}C + 방전 ${RATES[F.R][1]}C, 쉬는 시간·정전압 제외`}
- ST.eol=q}
+ ST.eol=q;$('eAcc').innerHTML=tg==80?'<b>얼마나 믿나:</b> KIT 조건 빼기(37조건 105셀)에서 SOH 80 %까지 남은 사이클은 보통 <b>±30 %</b> 틀렸습니다(이 방식). 과거 조건을 알면 ±22 %, 정보 없이 ±32 %. 실제보다 조금 이르게 보는 편입니다(중앙 −14 %).':'<b>얼마나 믿나:</b> 75·70 % 기준은 채점하지 않았습니다. 80 % 기준 오차는 보통 ±30 %입니다.'}
 if(ST.showTruth)truthCurves();drawMain()}
 function truthCurves(){const F=ST.F,Na=ST.truth.Na;ST.tc=ST.truth.blocks.map(v=>{const h=v.h,same=H[h].T==F.T,Fv=futv(F),rf=Fv[2]+Fv[3]+Fv[4],mm=same?1:P.mult,La=Math.exp(v.ab[0]+v.ab[1]*Math.log(Na)),t0=Fv[0]+(v.ab[0]-M[h][0]),t1=Math.max(Fv[1]+(v.ab[1]-M[h][1]),.15),Ne=Math.exp((Math.log(La)-t0)/t1),kneeN=Na+Math.max(v.kn-Na,1)/t48[h]/rf/mm,past=[],fut=[];
  for(let N=5;N<=Na;N+=Math.max(5,Na/40))past.push([N,100*(1-Math.exp(v.ab[0]+v.ab[1]*Math.log(N)))]);let Lk=0;for(let d=0;d<=ST.hz;d+=ST.hz/120){const N=Na+d;let L;if(N<kneeN){L=La+mm*(Math.exp(t0+t1*Math.log(Ne+d))-La);Lk=L}else L=Lk+(same?v.slope:Math.exp(Fv[5]))*(N-kneeN);fut.push([N,100*(1-Math.min(L,1))])}return{past,fut,knee:kneeN}});
