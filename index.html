@@ -45,6 +45,7 @@ main{padding:12px;display:flex;flex-direction:column;gap:12px}
 .bar.sm{font-size:12px;margin:3px 0;grid-template-columns:6.3em minmax(0,1fr) 2.5em}.bar.sm .tr{height:10px}
 .k{font-size:12.5px;color:var(--sub)}
 .res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}.num{font-size:clamp(20px,2.2vw,28px);font-weight:700;color:var(--teal);line-height:1.1;font-variant-numeric:tabular-nums}
+.eol{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.eolh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.eolh select{font:inherit;font-size:14px;min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--win);color:var(--ink)}.eolg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}@media(max-width:600px){.eolg{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--sub);margin-top:4px}.legend span{display:inline-flex;align-items:center;gap:4px}
 .warn{font-size:12.5px;color:var(--red);margin:4px 0 0;min-height:1em}
 .truth{border:2px solid var(--org);border-radius:8px;padding:8px 10px;font-size:13.5px;margin-top:8px;display:none}.truth.on{display:block}
@@ -66,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <div class="app">
  <div class="title"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><b>BatteryLife Analyzer</b><span>중고 셀 수명 예측 · KIT LG HG2</span>
   <div class="tabs" role="tablist"><button role="tab" id="tCell" aria-selected="true">셀</button><button role="tab" id="tMod" aria-selected="false">모듈</button></div></div>
- <div class="tool"><button class="tb" id="gen" type="button">가상 셀 만들기</button><button class="tb" id="open" type="button">파일 열기…</button><input type="file" id="fileIn" accept=".csv,.txt" multiple hidden>
+ <div class="tool"><button class="tb" id="gen" type="button">가상 셀 만들기</button><button class="tb" id="open" type="button">파일 열기…</button><input type="file" id="fileIn" accept=".csv,.txt" multiple hidden><input type="file" id="fileOne" accept=".csv,.txt" hidden>
   <button class="tb go" id="run" type="button" disabled>분석 ▶</button><button class="tb ans" id="reveal" type="button" disabled>정답 공개</button><span class="sep"></span>
   <div class="fut"><span>앞으로</span><b id="vT" style="color:var(--org);min-width:3em">25 °C</b><input type="range" id="fT" min="0" max="40" step="1" value="25" aria-label="앞으로 온도">
    <select id="fW" aria-label="앞으로 SOC 범위"><option value="A">SOC 0–100 %</option><option value="B" selected>SOC 10–100 %</option><option value="C">SOC 10–90 %</option></select>
@@ -74,11 +75,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
  <div class="body">
   <aside>
    <div class="box" id="cellIn"><h3>측정 파일</h3>
-    <div class="slot" id="sEis"><span class="k">EIS (주파수, Re, Im mΩ)</span><span class="nm" id="nEis">비어 있음</span></div>
-    <div class="slot" id="sDis" style="margin-top:6px"><span class="k">방전 곡선 (방전량 Ah, 전압 V)</span><span class="nm" id="nDis">비어 있음</span></div>
+    <div class="slot" id="sEis" data-i="0" data-k="eis"><span class="k">EIS (주파수, Re, Im mΩ)</span><button type="button" class="link nm" id="nEis" data-i="0" data-k="eis">EIS 파일 넣기</button></div>
+    <div class="slot" id="sDis" style="margin-top:6px" data-i="0" data-k="dis"><span class="k">방전 곡선 (방전량 Ah, 전압 V)</span><button type="button" class="link nm" id="nDis" data-i="0" data-k="dis">방전 곡선 파일 넣기</button></div>
     <p class="k" style="margin:6px 0 0">파일을 이 창에 끌어다 놓거나 도구 막대의 파일 열기를 쓰세요. 이름에 EIS 또는 방전이 들어가면 알아서 자리를 찾습니다.</p></div>
    <div class="box" id="modIn" hidden><h3>묶음별 파일 (병렬 묶음 = 블록)</h3><div id="slots"></div>
-    <p class="k" style="margin:6px 0 0">이름 예: 묶음1_EIS.csv, 묶음1_방전곡선.csv. 여러 파일을 한꺼번에 놓으면 번호로 짝을 맞춥니다.</p></div>
+    <p class="k" style="margin:6px 0 0">묶음 칸의 버튼으로 하나씩 넣거나 칸 위에 끌어다 놓으세요. 칸 밖에 여러 파일을 한꺼번에 놓으면 이름의 번호(예: block1_EIS.csv)로 짝을 맞춥니다.</p></div>
    <div class="box"><h3>BMS 기록</h3><div class="two"><label>누적 사용량 (EFC)<input type="number" id="efc" min="5" max="5000" step="1" placeholder="예: 600"></label><label>병렬 셀 수<input type="number" id="par" min="1" max="20" step="1" value="1"></label></div>
     <p class="k" style="margin:6px 0 0">SOH는 방전 곡선 용량 ÷ 신품 용량으로 계산합니다.</p></div>
    <div class="box"><details><summary>가상 셀의 숨길 과거 조건</summary><div class="two" style="margin-top:4px">
@@ -106,6 +107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <div class="legend" id="lg"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#D9822B"/></svg>지금 SOH</span><span><svg width="16" height="10"><rect width="16" height="10" fill="var(--band)"/></svg>SOH 80 % 범위</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 3"/></svg>무릎 뒤 (예측 기울기)</span><span>▼ 예측 무릎 · 막대 = 80 % 범위</span><span id="lgT" hidden><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#D9822B" stroke-width="2" stroke-dasharray="1 3"/></svg>가상 셀의 실제 앞날</span></div>
     <p class="warn" id="warn"></p>
     <div class="res"><div><div class="k">1,000회 뒤 SOH</div><div class="num" id="rS">–</div><div class="k" id="rSb"></div></div><div><div class="k">무릎 예상 (누적)</div><div class="num" id="rK">–</div><div class="k" id="rKb"></div></div><div><div class="k">무릎 뒤 기울기</div><div class="num" id="rL">–</div><div class="k">SOH %p / 100회</div></div><div><div class="k">지금 SOH</div><div class="num" id="rN">–</div><div class="k" id="rNb"></div></div></div>
+    <div class="eol"><div class="eolh"><span>SOH</span><select id="tgt" aria-label="기준 SOH"><option>80</option><option>75</option><option>70</option></select><span>% 까지</span></div><div class="eolg"><div><div class="k">사이클 (EFC)</div><div class="num" id="eE">–</div><div class="k" id="eEb"></div></div><div><div class="k">실제 충방전 횟수</div><div class="num" id="eC">–</div><div class="k" id="eCb"></div></div><div><div class="k">운전 시간</div><div class="num" id="eH">–</div><div class="k" id="eHb"></div></div></div></div>
     <div class="truth" id="truth"></div></section>
    <div class="pan on"><details><summary>어떻게 계산하나, 무엇을 믿으면 안 되나</summary>
     <p><b>EIS.</b> 측정 스펙트럼에 인덕턴스 + 저항 + 두 원호 모형을 맞춰(Nelder–Mead) 느린 원호의 저항 R1과 반응 시간 τ1을 얻고, 신품 기준(KIT <span id="nRef"></span>셀 첫 측정의 주파수별 중앙)과 비교합니다. KIT 원래 맞춤과 변화량 차이는 0.02 이하로 확인했습니다.</p>
@@ -169,13 +171,13 @@ function futv(F){return LI.fut[`${F.T}|${F.W}|${RATES[F.R][2]}|${RATES[F.R][3]}`
 function predict(I,w,F,hz){const n=2500,R=rng(777),Fv=futv(F),rf=Fv[2]+Fv[3]+Fv[4],slope=Math.exp(Fv[5]),z1=Math.log(I.Na),lnLa=Math.log(I.La);
  const Sz=[S[0][0]+S[0][1]*z1,S[1][0]+S[1][1]*z1],st=Sz[0]+Sz[1]*z1+s2,K=[Sz[0]/st,Sz[1]/st],P2=[[S[0][0]-K[0]*Sz[0],S[0][1]-K[0]*Sz[1]],[S[1][0]-K[1]*Sz[0],S[1][1]-K[1]*Sz[1]]],Lc=chol(P2);
  const cw=[];w.reduce((a,v,i)=>(cw[i]=a+v),0);const g=[0];for(let i=0;i<70;i++)g.push(Math.exp(Math.log(2)+(Math.log(hz)-Math.log(2))*i/69));
- const G=g.length,C=g.map(()=>new Float64Array(n)),Z=g.map(()=>new Float64Array(n)),k=new Float64Array(n),sd=Math.sqrt(s2);
+ const G=g.length,C=g.map(()=>new Float64Array(n)),Z=g.map(()=>new Float64Array(n)),k=new Float64Array(n),t8=new Float64Array(n),sd=Math.sqrt(s2);
  for(let i=0;i<n;i++){const u=(i+.5)/n;let h=0;while(h<47&&cw[h]<u)h++;const base=M[h][0]+M[h][1]*z1,m2=[M[h][0]+(lnLa-base)*K[0],M[h][1]+(lnLa-base)*K[1]],e0=gauss(R),e1=gauss(R),a=m2[0]+e0*Lc[0][0],b=m2[1]+e0*Lc[1][0]+e1*Lc[1][1];
   const L0=Math.min(Math.max(Math.exp(a+b*z1),.003),.9),Dt=I.Na/t48[h],eps=-SIG*ppfLog(Math.max(Math.log(R()||1e-12)+logsf(Math.log(Dt)/SIG),-700)),mm=H[h].T!=F.T?P.mult:1;
-  k[i]=Math.max(Math.exp(eps)-Dt,1e-9)/rf/mm;const t0=Fv[0]+(a-M[h][0]),t1=Math.max(Fv[1]+(b-M[h][1]),.15),Ne=Math.exp(Math.min(Math.max((Math.log(L0)-t0)/t1,-20),16));
+  k[i]=Math.max(Math.exp(eps)-Dt,1e-9)/rf/mm;const t0=Fv[0]+(a-M[h][0]),t1=Math.max(Fv[1]+(b-M[h][1]),.15),Ne=Math.exp(Math.min(Math.max((Math.log(L0)-t0)/t1,-20),16));{const Lt=1-(I.tgt||80)/100;let d;if(L0>=Lt)d=0;else{const y=L0+(Lt-L0)/mm,dd=Math.exp((Math.log(Math.min(y,.999))-t0)/t1)-Ne;if(dd<=k[i])d=Math.max(dd,0);else{const Lk=Math.min(L0+mm*(Math.exp(t0+t1*Math.log(Ne+k[i]))-L0),1);d=Lk>=Lt?k[i]:k[i]+(Lt-Lk)/slope}}t8[i]=d}
   for(let j=0;j<G;j++){const c0=Math.min(Math.exp(t0+t1*Math.log(Ne+g[j])),1),c=Math.min(L0+mm*(c0-L0),1);C[j][i]=c;Z[j][i]=Math.min(Math.max(c*Math.exp(sd*gauss(R)),I.La),1)}}
  const med=[],lo=[],hi=[];for(let j=0;j<G;j++){const a=Array.from(C[j]).sort((x,y)=>x-y),b=Array.from(Z[j]).sort((x,y)=>x-y);med.push(100*(1-qt(a,.5)));lo.push(100*(1-qt(b,.9)));hi.push(100*(1-qt(b,.1)))}
- const ks=Array.from(k).sort((x,y)=>x-y);return{g,med,lo,hi,knee:[.1,.5,.9].map(p=>qt(ks,p)),slope}}
+ const ks=Array.from(k).sort((x,y)=>x-y),t8s=Array.from(t8).sort((x,y)=>x-y);return{g,med,lo,hi,knee:[.1,.5,.9].map(p=>qt(ks,p)),slope,t80:[.1,.5,.9].map(p=>qt(t8s,p)),pre80:t8.reduce((a,v,i)=>a+(v<=k[i]?1:0),0)/n}}
 /* ---------- 파일 읽기 */
 function nums(text){return text.split(/\r?\n/).map(l=>l.trim().split(/[,;\t ]+/).map(Number)).filter(r=>r.length>=2&&r.every(x=>isFinite(x)))}
 function readEis(text){const r=nums(text).filter(x=>x.length>=3&&x[0]>0);if(r.length<8)throw new Error('EIS 파일에서 주파수·Re·Im 세 열을 8줄 이상 찾지 못했습니다.');r.sort((a,b)=>a[0]-b[0]);
@@ -204,16 +206,16 @@ function virtualModule(seed,nb){const R=rng(seed);for(let t=0;t<400;t++){const p
 /* ---------- 상태 */
 const ST={mode:'cell',slots:[{}],truth:null};
 function setStatus(t,p){$('st').textContent=t;if(p!=null)$('pg').style.width=(100*p)+'%'}
-function renderSlots(){if(ST.mode=='cell'){const s=ST.slots[0]||{};$('nEis').textContent=s.eisName||'비어 있음';$('nDis').textContent=s.disName||'비어 있음';$('sEis').className='slot'+(s.eis?' ok':'');$('sDis').className='slot'+(s.dis?' ok':'')}
- else $('slots').innerHTML=ST.slots.map((s,i)=>`<div class="slot ${s.eis&&s.dis?'ok':''}" style="margin-bottom:6px"><span class="k">묶음 ${i+1}</span><span class="nm">${s.eisName?esc(s.eisName):'EIS 없음'} · ${s.disName?esc(s.disName):'방전 곡선 없음'}</span></div>`).join('');
+function renderSlots(){if(ST.mode=='cell'){const s=ST.slots[0]||{};$('nEis').textContent=s.eisName||'EIS 파일 넣기';$('nDis').textContent=s.disName||'방전 곡선 파일 넣기';$('sEis').className='slot'+(s.eis?' ok':'');$('sDis').className='slot'+(s.dis?' ok':'')}
+ else $('slots').innerHTML=ST.slots.map((s,i)=>`<div class="slot ${s.eis&&s.dis?'ok':''}" data-i="${i}" style="margin-bottom:6px"><span class="k">묶음 ${i+1}</span><button type="button" class="link nm" data-i="${i}" data-k="eis">${s.eisName?esc(s.eisName):'EIS 파일 넣기'}</button><button type="button" class="link nm" data-i="${i}" data-k="dis">${s.disName?esc(s.disName):'방전 곡선 파일 넣기'}</button></div>`).join('')+`<div class="two"><button class="tb" type="button" data-act="add">+ 묶음</button><button class="tb" type="button" data-act="del">− 묶음</button></div>`;
  $('run').disabled=!(ST.slots.length&&ST.slots.every(s=>s.eis&&s.dis))}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function kindOf(name,text){const n=name.toLowerCase();if(/eis|임피|nyq/.test(n))return'eis';if(/dis|방전|curve|dvdq|곡선/.test(n))return'dis';const r=nums(text);return r.length&&r[0].length>=3?'eis':'dis'}
 function idxOf(name){const m=name.match(/(\d+)/);return m?+m[1]-1:0}
-async function takeFiles(list){const fl=[...list];if(!fl.length)return;ST.truth=null;$('reveal').disabled=true;
- if(ST.mode=='cell'){for(const f of fl){const t=await f.text(),k=kindOf(f.name,t);ST.slots[0][k]=t;ST.slots[0][k+'Name']=f.name}}
- else{for(const f of fl){const t=await f.text(),k=kindOf(f.name,t),i=Math.min(idxOf(f.name),19);while(ST.slots.length<=i)ST.slots.push({});ST.slots[i][k]=t;ST.slots[i][k+'Name']=f.name}}
- renderSlots();setStatus(ST.slots.every(s=>s.eis&&s.dis)?'파일 준비 끝. 분석 ▶을 누르세요.':'파일을 더 넣어 주세요.',0)}
+async function put(i,k,f){const x=await f.text();while(ST.slots.length<=i)ST.slots.push({});ST.slots[i][k]=x;ST.slots[i][k+'Name']=f.name}
+async function takeFiles(list,at){const fl=[...list];if(!fl.length)return;ST.truth=null;$('reveal').disabled=true;
+ for(const f of fl){const x=await f.text(),k=at&&at.k&&fl.length==1?at.k:kindOf(f.name,x),i=ST.mode=='cell'?0:(at&&at.i!=null?at.i:Math.min(idxOf(f.name),19));await put(i,k,f)}
+ renderSlots();setStatus(ST.slots.every(s=>s.eis&&s.dis)?'파일 준비 끝. 분석 ▶을 누르세요.':'빈 칸에 파일을 더 넣어 주세요.',0)}
 /* ---------- 분석 */
 function analyseData(s,Na,par){const d=readEis(s.eis);d.re=d.re.map(v=>v*par);d.im=d.im.map(v=>v*par);const c=readDis(s.dis);c.q=c.q.map(v=>v/par);
  const fz=feats(c.q,c.v);if(!isFinite(fz.QC))throw new Error('방전 곡선에서 봉우리 C를 찾지 못했습니다. 1 A 정도의 느린 방전인지, 병렬 셀 수가 맞는지 확인하세요.');
@@ -242,7 +244,7 @@ async function analyse(){$('run').disabled=true;$('gen').disabled=true;$('reveal
 function F_(){return{T:+$('fT').value,W:$('fW').value,R:+$('fR').value}}
 function future(reset){if(!ST.blocks||!ST.blocks.length)return;const F=F_();$('vT').textContent=F.T+' °C';
  if(reset){const k9=Math.max(...ST.blocks.map(b=>predict(b.I,b.w,F,3000).knee[2]));ST.hz=Math.min(3000,Math.max(1000,Math.ceil((k9+300)/100)*100))}
- ST.res=ST.blocks.map(b=>predict(b.I,b.w,F,ST.hz));const mod=ST.res.length>1,g=ST.res[0].g;
+ const tg=+$('tgt').value;ST.blocks.forEach(b=>b.I.tgt=tg);ST.res=ST.blocks.map(b=>predict(b.I,b.w,F,ST.hz));const mod=ST.res.length>1,g=ST.res[0].g;
  let r=ST.res[0],wi=0;if(mod){const med=g.map((_,j)=>Math.min(...ST.res.map(q=>q.med[j]))),lo=g.map((_,j)=>Math.min(...ST.res.map(q=>q.lo[j]))),hi=g.map((_,j)=>Math.min(...ST.res.map(q=>q.hi[j])));
   wi=ST.res.map((q,i)=>i).sort((a,b)=>ST.res[a].knee[1]-ST.res[b].knee[1])[0];r={g,med,lo,hi,knee:ST.res[wi].knee,slope:ST.res[wi].slope}}
  const Na=ST.blocks[0].Na,ip=a=>{const j=Math.max(1,g.findIndex(v=>v>=1000)),f=(1000-g[j-1])/(g[j]-g[j-1]);return a[j-1]+f*(a[j]-a[j-1])},cap=mod?ST.res.map((q,i)=>i).sort((a,b)=>ip(ST.res[a].med)-ip(ST.res[b].med))[0]:0;ST.r=r;ST.F=F;ST.weak=cap;ST.kneeB=wi;
@@ -252,7 +254,12 @@ function future(reset){if(!ST.blocks||!ST.blocks.length)return;const F=F_();$('v
  const sohs=ST.blocks.map(b=>100*(1-b.La));$('rN').textContent=Math.min(...sohs).toFixed(1)+' %';$('rNb').textContent=mod?`묶음 ${sohs.map(v=>v.toFixed(1)).join(' · ')}`:`누적 ${Na.toLocaleString()}회`;
  if(mod)ST.res.forEach((q,i)=>{const tr=$('mr'+i);if(!tr)return;tr.cells[4].textContent=ip(q.med).toFixed(1)+' %';tr.cells[5].textContent=Math.round(Na+q.knee[1]).toLocaleString()+'회';tr.className=i==cap?'weak':''});
  const sw=Math.max(...ST.blocks.map(b=>pT(b.w).reduce((a,p,i)=>a+(TS[i]!=F.T?p:0),0)));$('warn').textContent=sw>.05?`과거 온도가 앞으로 온도와 다를 확률(최대 ${Math.round(100*sw)} %)만큼 1.41배 보정이 섞였습니다. 온도를 바꾼 뒤의 무릎은 확인할 자료가 없습니다(참고용).`:'';
- if(ST.showTruth)truthCurves();drawMain()}
+ {const DoD={A:1,B:.9,C:.8}[F.W],hpe=1/RATES[F.R][0]+1/RATES[F.R][1],e=mod?(()=>{const j=ST.res.map((q,i)=>i).sort((a,b)=>ST.res[a].t80[1]-ST.res[b].t80[1])[0];return{q:ST.res[j].t80,b:j,pre:ST.res[j].pre80}})():{q:r.t80,b:0,pre:ST.res[0].pre80},q=e.q,f=v=>Math.round(v).toLocaleString(),cur=Math.min(...ST.blocks.map(b=>100*(1-b.La)));
+ if(cur<=tg){$('eE').textContent='이미 도달';$('eEb').textContent=`지금 SOH ${cur.toFixed(1)} %`;$('eC').textContent='–';$('eCb').textContent='';$('eH').textContent='–';$('eHb').textContent=''}
+ else{$('eE').textContent=f(q[1])+'회';$('eEb').textContent=`지금부터 · 누적 ${f(Na+q[1])} · 80 % ${f(q[0])}–${f(q[2])}`+(mod?` · 묶음 ${e.b+1}`:'')+(e.pre<.5?' · 무릎 뒤에 닿을 가능성 큼':'');
+  $('eC').textContent=f(q[1]/DoD)+'회';$('eCb').textContent=`SOC ${WN[F.W]} 한 번 = ${DoD} EFC`;$('eH').textContent=f(q[1]*hpe)+'시간';$('eHb').textContent=`약 ${(q[1]*hpe/24).toFixed(0)}일 연속 · 충전 ${RATES[F.R][0]}C + 방전 ${RATES[F.R][1]}C, 쉬는 시간·정전압 제외`}
+ ST.eol=q}
+if(ST.showTruth)truthCurves();drawMain()}
 function truthCurves(){const F=ST.F,Na=ST.truth.Na;ST.tc=ST.truth.blocks.map(v=>{const h=v.h,same=H[h].T==F.T,Fv=futv(F),rf=Fv[2]+Fv[3]+Fv[4],mm=same?1:P.mult,La=Math.exp(v.ab[0]+v.ab[1]*Math.log(Na)),t0=Fv[0]+(v.ab[0]-M[h][0]),t1=Math.max(Fv[1]+(v.ab[1]-M[h][1]),.15),Ne=Math.exp((Math.log(La)-t0)/t1),kneeN=Na+Math.max(v.kn-Na,1)/t48[h]/rf/mm,past=[],fut=[];
  for(let N=5;N<=Na;N+=Math.max(5,Na/40))past.push([N,100*(1-Math.exp(v.ab[0]+v.ab[1]*Math.log(N)))]);let Lk=0;for(let d=0;d<=ST.hz;d+=ST.hz/120){const N=Na+d;let L;if(N<kneeN){L=La+mm*(Math.exp(t0+t1*Math.log(Ne+d))-La);Lk=L}else L=Lk+(same?v.slope:Math.exp(Fv[5]))*(N-kneeN);fut.push([N,100*(1-Math.min(L,1))])}return{past,fut,knee:kneeN}});
  const m=ST.tc.length>1;ST.tcM=m?{past:ST.tc[0].past.map((p,j)=>[p[0],Math.min(...ST.tc.map(t=>t.past[j][1]))]),fut:ST.tc[0].fut.map((p,j)=>[p[0],Math.min(...ST.tc.map(t=>t.fut[j][1]))]),knee:Math.min(...ST.tc.map(t=>t.knee))}:ST.tc[0]}
@@ -261,7 +268,7 @@ function reveal(){if(!ST.truth)return;ST.showTruth=true;truthCurves();$('lgT').h
   $('truth').innerHTML=`<b>숨긴 과거:</b> ${h.T} °C · SOC ${WN[h.lim]} · ${h.chg}C/${h.dis}C · 가상 셀의 실제 무릎 ${Math.round(ST.tcM.knee).toLocaleString()}회 (예측 중앙 ${Math.round(ST.blocks[0].Na+ST.r.knee[1]).toLocaleString()}회)`}
  else{bl.forEach((v,i)=>{const tr=$('mr'+i);if(tr)tr.cells[0].innerHTML=`묶음 ${i+1} <span style="color:var(--org);font-weight:700">(${H[v.h].T} °C)</span>`});const h=H[bl[0].h];
   $('truth').innerHTML=`<b>숨긴 과거:</b> 묶음 온도 ${bl.map(v=>H[v.h].T+' °C').join(' · ')} · SOC ${WN[h.lim]} · ${h.chg}C/${h.dis}C · 모듈 실제 첫 무릎 ${Math.round(ST.tcM.knee).toLocaleString()}회 (예측 ${Math.round(ST.blocks[0].Na+ST.r.knee[1]).toLocaleString()}회)`}
- if(ST.F.T!=H[bl[0].h].T)$('truth').innerHTML+='<br><span class="k">앞으로 온도가 과거와 달라, 정답 곡선도 같은 보정 규칙으로 만든 가상값입니다.</span>';$('truth').className='truth on';drawMain()}
+ if(ST.F.T!=H[bl[0].h].T)$('truth').innerHTML+='<br><span class="k">앞으로 온도가 과거와 달라, 정답 곡선도 같은 보정 규칙으로 만든 가상값입니다.</span>';{const tg=+$('tgt').value,tf=ST.tcM.fut.find(p=>p[1]<=tg),Na=ST.truth.Na;$('truth').innerHTML+=`<br>SOH ${tg} % 도달: 가상 셀 실제 ${tf?'지금부터 '+Math.round(tf[0]-Na).toLocaleString()+'회':'그림 범위 밖'} (예측 중앙 ${ST.eol?Math.round(ST.eol[1]).toLocaleString()+'회':'–'})`}$('truth').className='truth on';drawMain()}
 /* ---------- 그림 */
 function drawNyq(pc){const s=$('sNyq'),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;const d=ST.eis;if(!d){s.innerHTML='';return}const fx=x=>x>=P.ref.fmin*.99&&x<=P.ref.fmax*1.01,pts=d.f.map((f,i)=>[d.re[i],-d.im[i],f]).filter(p=>fx(p[2])),rf=REF.f.map((f,i)=>[REF.re[i],-REF.im[i],f]).filter(p=>fx(p[2]));
  const xs=[...pts,...rf].map(p=>p[0]),ys=[...pts,...rf].map(p=>p[1]),A=axes(W,Hh,{l:34,r:8,t:8,b:30},[Math.floor(Math.min(...xs)*2)/2,Math.ceil(Math.max(...xs)*2)/2],[Math.min(0,Math.floor(Math.min(...ys)*2)/2),Math.max(1,Math.ceil(Math.max(...ys)*2)/2)],'Re Z (mΩ, 셀 기준)','−Im Z',4,3);let o=A.s;
@@ -272,7 +279,7 @@ function drawDvq(){const s=$('sDvq'),W=s.clientWidth,Hh=s.clientHeight;if(!W)ret
 function drawMain(){const s=$('sMain'),W=s.clientWidth,Hh=s.clientHeight;if(!W||!ST.r)return;const r=ST.r,Na=ST.blocks[0].Na,narrow=W<520,xmax=Na+ST.hz,lowY=Math.max(40,Math.min(60,Math.floor(Math.min(...r.lo)/10)*10)),m={l:narrow?34:44,r:12,t:12,b:34};
  const A=axes(W,Hh,m,[0,xmax],[lowY,101],'누적 사용량 (EFC)','SOH (%)',narrow?4:7,6),X=A.X,Y=A.Y;let o=A.s;const gx=r.g.map(v=>v+Na),k50=Na+r.knee[1];let kj=gx.findIndex(x=>x>k50);if(kj<0)kj=gx.length;
  o+=`<path d="M${gx.map((x,j)=>X(x)+','+Y(r.hi[j])).join('L')}L${gx.map((x,j)=>X(x)+','+Y(r.lo[j])).reverse().join('L')}Z" fill="var(--band)"/>`;
- if(ST.res.length>1)ST.res.forEach((q,i)=>{o+=`<polyline points="${gx.map((x,j)=>X(x)+','+Y(q.med[j])).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="1.2" opacity=".35"/>`});
+ {const tg=+$('tgt').value;if(tg>lowY){o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="var(--org)" stroke-dasharray="3 3" opacity=".8"/><text x="${W-m.r-2}" y="${Y(tg)-4}" text-anchor="end" font-size="11" fill="var(--org)">SOH ${tg} %</text>`;if(ST.eol&&Na+ST.eol[1]<=xmax)o+=`<circle cx="${X(Na+ST.eol[1])}" cy="${Y(tg)}" r="5" fill="none" stroke="var(--org)" stroke-width="2.2"/>`}}if(ST.res.length>1)ST.res.forEach((q,i)=>{o+=`<polyline points="${gx.map((x,j)=>X(x)+','+Y(q.med[j])).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="1.2" opacity=".35"/>`});
  o+=`<polyline points="${gx.slice(0,kj).map((x,j)=>X(x)+','+Y(r.med[j])).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="3"/>`;
  if(kj<gx.length){const yk=r.med[Math.max(kj-1,0)],x2=Math.min(xmax,k50+(yk-lowY)/(100*r.slope)),y2=yk-100*r.slope*(x2-k50);o+=`<polyline points="${gx.slice(kj-1).map((x,j)=>X(x)+','+Y(r.med[j+kj-1])).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="1.3" stroke-dasharray="2 4" opacity=".5"/><line x1="${X(k50)}" y1="${Y(yk)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 4"/>`}
  o+=`<line x1="${X(Na)}" x2="${X(Na)}" y1="${m.t}" y2="${Hh-m.b}" stroke="var(--sub)" stroke-dasharray="2 3"/><text x="${X(Na)+4}" y="${m.t+12}" font-size="12" fill="var(--sub)">지금</text>`;
@@ -288,12 +295,16 @@ $('gen').addEventListener('click',()=>{const v=ST.mode=='cell'?virtualCell(seed+
  ST.truth=v;$('efc').value=v.Na;$('par').value=ST.mode=='cell'?1:3;ST.slots=v.blocks.map((b,i)=>ST.mode=='cell'?{eis:b.eisCsv,dis:b.disCsv,eisName:'가상셀_EIS.csv',disName:'가상셀_방전곡선.csv'}:{eis:b.eisCsv,dis:b.disCsv,eisName:`묶음${i+1}_EIS.csv`,disName:`묶음${i+1}_방전곡선.csv`});
  renderSlots();if(ST.mode=='mod')$('mRows').innerHTML='';setStatus((ST.mode=='cell'?'가상 셀':'가상 모듈(3P × 4묶음)')+'을 만들었습니다. 과거 조건은 숨김. 분석 ▶을 누르세요.',0)});
 $('open').addEventListener('click',()=>$('fileIn').click());$('fileIn').addEventListener('change',e=>{takeFiles(e.target.files);e.target.value=''});
-document.addEventListener('dragover',e=>{e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.add('over'))});['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(ev=='drop'){e.preventDefault();takeFiles(e.dataTransfer.files)}document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'))}));
-$('run').addEventListener('click',analyse);$('reveal').addEventListener('click',reveal);$('fT').addEventListener('input',()=>future(false));['fW','fR'].forEach(id=>$(id).addEventListener('change',()=>future(false)));
+let pick=null;document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('button[data-k],button[data-act]');if(!b)return;if(b.dataset.act){if(b.dataset.act=='add'&&ST.slots.length<12)ST.slots.push({});if(b.dataset.act=='del'&&ST.slots.length>1)ST.slots.pop();ST.truth=null;$('reveal').disabled=true;renderSlots();return}pick={i:+b.dataset.i,k:b.dataset.k};$('fileOne').click()});
+$('fileOne').addEventListener('change',e=>{if(pick&&e.target.files[0])takeFiles(e.target.files,pick);e.target.value=''});
+document.addEventListener('dragover',e=>{e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.toggle('over',x.contains(e.target)))});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('drop',e=>{e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'));const sl=e.target.closest&&e.target.closest('[data-i]'),bt=e.target.closest&&e.target.closest('[data-k]');takeFiles(e.dataTransfer.files,sl?{i:+sl.dataset.i,k:bt?bt.dataset.k:null}:null)});
+$('run').addEventListener('click',analyse);$('reveal').addEventListener('click',reveal);$('fT').addEventListener('input',()=>future(false));['fW','fR','tgt'].forEach(id=>$(id).addEventListener('change',()=>future(false)));
 $('tCell').addEventListener('click',()=>setMode('cell'));$('tMod').addEventListener('click',()=>setMode('mod'));
 $('aE').textContent=Math.round(100*P.eis.loco_ba)+' %';$('aD').textContent=Math.round(100*P.dva.loco_ba)+' %';$('nRef').textContent=P.ref.n;
 const ro=new ResizeObserver(()=>{drawNyq(ST.pf);drawDvq();drawMain()});['sNyq','sDvq','sMain'].forEach(id=>ro.observe($(id)));drawDvq();renderSlots();
-window.__gui={virtualCell,virtualModule,ST};
+window.__gui={virtualCell,virtualModule,ST,predict,weights};
 const hs=location.hash;if(hs=='#auto'||hs=='#automod'){if(hs=='#automod')setMode('mod');seed=4242;$('gen').click();analyse().then(()=>reveal())}
 if(hs=='#dump'){const o={cells:[],module:null};for(const [T,W,R,sd] of [['0','B','1',11],['25','B','1',22],['40','A','1',33]]){$('gT').value=T;$('gW').value=W;$('gR').value=R;const v=virtualCell(sd);o.cells.push({T,W,R,Na:v.Na,eis:v.blocks[0].eisCsv,dis:v.blocks[0].disCsv})}
  $('gT').value='25';$('gW').value='B';$('gR').value='1';const mv=virtualModule(44,4);o.module={Na:mv.Na,T:mv.blocks.map(b=>H[b.h].T),W:'B',R:'1',blocks:mv.blocks.map(b=>({eis:b.eisCsv,dis:b.disCsv}))};$('gT').value='';$('gW').value='';$('gR').value='';const pre=document.createElement('pre');pre.id='dump';pre.textContent=JSON.stringify(o);document.body.appendChild(pre)}
