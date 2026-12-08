@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <p class="k" style="margin:6px 0 0">파일을 이 창에 끌어다 놓거나 도구 막대의 파일 열기를 쓰세요. 이름에 EIS 또는 방전이 들어가면 알아서 자리를 찾습니다.</p></div>
    <div class="box" id="modIn" hidden><h3>그룹별 파일 (병렬 그룹 = 블록)</h3><div id="slots"></div>
     <p class="k" style="margin:6px 0 0">그룹 칸의 버튼으로 하나씩 넣거나 칸 위에 끌어다 놓으세요. 칸 밖에 여러 파일을 한꺼번에 놓으면 이름의 번호(예: block1_EIS.csv)로 짝을 맞춥니다.</p></div>
-   <div class="box"><h3>BMS 기록</h3><div class="two"><label>누적 사용량 (EFC)<input type="number" id="efc" min="5" max="5000" step="1" placeholder="예: 600"></label><label>병렬 셀 수<input type="number" id="par" min="1" max="20" step="1" value="1"></label></div>
+   <div class="box"><h3>BMS 기록</h3><div class="two"><label>누적 사용량 (EFC)<input type="number" id="efc" min="5" max="5000" step="1" placeholder="예: 600"></label><label>병렬 셀 수<input type="number" id="par" min="1" max="20" step="1" value="1"></label></div><div class="two" style="margin-top:6px"><label>과거 충방전 속도<select id="hR" aria-label="BMS 과거 충방전 속도"><option value="">모름</option><option value="0">0.33C/0.33C</option><option value="1">0.33C/1C</option><option value="2">1C/1C</option><option value="3">1.67C/1C</option></select></label><label>과거 SOC 범위<select id="hW" aria-label="BMS 과거 SOC 범위"><option value="">모름</option><option value="A">0–100 %</option><option value="B">10–100 %</option><option value="C">10–90 %</option></select></label></div><p class="k" style="margin:4px 0 0">충방전 속도는 EIS·방전 곡선으로 판별되지 않아 BMS 기록으로 받습니다. 모르면 비워 두세요(무릎 범위가 넓어짐). BMS 기록 CSV를 같이 넣으면 자동으로 채워집니다.</p>
     <p class="k" style="margin:6px 0 0">SOH는 방전 곡선 용량 ÷ 신품 용량으로 계산합니다.</p></div>
    <div class="box"><h3>예측하는 범위</h3><p class="k" style="margin:0">앞으로 조건은 KIT 시험 범위 안에서만 고릅니다: 0–40 °C, SOC 0–100·10–100·10–90 %, 충전 0.33–1.67C. SOC 20–80 %처럼 좁은 범위, 0.1C 같은 느린 속도, 2C 이상 충전은 자료가 없어 예측하지 않습니다(외삽하면 수명을 크게 틀릴 수 있음).</p></div>
    <div class="box"><details><summary>가상 셀의 숨길 과거 조건</summary><div class="two" style="margin-top:4px">
@@ -132,7 +132,7 @@ const P=JSON.parse(document.getElementById('params').textContent),$=id=>document
 let LI=P.life,M=LI.M,S=LI.Sig,s2=LI.s2,SIG=LI.SIG,r48=LI.r48;const H=P.hyp,TS=[0,10,25,40],N1=P.eis.N1;
 const WN={A:'0–100 %',B:'10–100 %',C:'10–90 %'},RATES=[[.33,.33,'0.33','0.33'],[.33,1,'0.33','1.0'],[1,1,'1.0','1.0'],[1.67,1,'1.67','1.0']],RN=['0.33C/0.33C','0.33C/1C','1C/1C','1.67C/1C'];
 let t48=r48.map(r=>1/(r[0]+r[1]+r[2]));const FULL={life:P.life,eis:{B:P.eis.B,S:P.eis.S,Si:P.eis.Si,beta:P.eis.beta},dva:{B:P.dva.B,S:P.dva.S,Si:P.dva.Si,beta:P.dva.beta}};
-const TSTe=typeof document!='undefined'&&document.getElementById('tested'),TST=TSTe?JSON.parse(TSTe.textContent):null;let TON=true,TX=-1;
+const TSTe=typeof document!='undefined'&&document.getElementById('tested'),TST=TSTe?JSON.parse(TSTe.textContent):null;let TON=true,TX=-1,HM=null;
 function kc(h){if(TON&&TST&&TX<0){return[TST.lk[h]-Math.log(t48[h]),Math.hypot(TST.sd[h],TST.scell)]}return[0,SIG]}
 function useParams(q){TX=q&&q.cond?H.findIndex(x=>x.name==q.cond):-1;{const e=typeof document!='undefined'&&document.getElementById('tOn');if(e){e.disabled=TX>=0;e.parentNode.style.opacity=TX>=0?.45:1}}q=q||FULL;LI=q.life;M=LI.M;S=LI.Sig;s2=LI.s2;SIG=LI.SIG;r48=LI.r48;t48=r48.map(r=>1/(r[0]+r[1]+r[2]));Object.assign(P.eis,q.eis);Object.assign(P.dva,q.dva)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,60):ms));
@@ -176,7 +176,7 @@ function weights(I,parts){const l=new Array(48).fill(0),z1=Math.log(I.Na);
  if(parts.eis){const ll=llLin(P.eis,I.x,I.L,TS);for(let h=0;h<48;h++)l[h]+=P.eis.beta*ll[TS.indexOf(H[h].T)]}
  if(parts.dva&&I.xd){const ll=llLin(P.dva,I.xd,I.L,['A','B','C']);for(let h=0;h<48;h++)l[h]+=P.dva.beta*ll['ABC'.indexOf(H[h].lim)]}
  for(let h=0;h<48;h++){if(parts.speed){const mu=M[h][0]+M[h][1]*z1,v=S[0][0]+2*S[0][1]*z1+S[1][1]*z1*z1+s2;l[h]+=-.5*(Math.log(I.La)-mu)**2/v-.5*Math.log(v)}{const[km,ks]=kc(h);l[h]+=logsf((z1-Math.log(t48[h])-km)/ks)}}
- const mx=Math.max(...l),e=l.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
+ if(HM)for(let h=0;h<48;h++)if(!HM[h])l[h]=-Infinity;const mx=Math.max(...l),e=l.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)}
 function futv(F){return LI.fut[`${F.T}|${F.W}|${RATES[F.R][2]}|${RATES[F.R][3]}`]}
 function hc(d){const h=P.hcal;if(!h)return 1;const x=Math.log(Math.max(d,2)),K=h.knots.map(Math.log);if(x<=K[0])return h.c[0];if(x>=K[3])return h.c[3];let j=0;while(x>K[j+1])j++;return Math.exp(Math.log(h.c[j])+(x-K[j])/(K[j+1]-K[j])*(Math.log(h.c[j+1])-Math.log(h.c[j])))}
 function hk(d,arr){const K=P.hcal.knots.map(Math.log),x=Math.log(Math.max(d,2));if(x<=K[0])return arr[0];if(x>=K[3])return arr[3];let j=0;while(x>K[j+1])j++;return arr[j]+(x-K[j])/(K[j+1]-K[j])*(arr[j+1]-arr[j])}
@@ -225,11 +225,14 @@ function renderSlots(){if(ST.mode=='cell'){const s=ST.slots[0]||{};$('nEis').tex
  else $('slots').innerHTML=ST.slots.map((s,i)=>`<div class="slot ${s.eis&&s.dis?'ok':''}" data-i="${i}" style="margin-bottom:6px"><span class="k">그룹 ${i+1}</span><button type="button" class="link nm" data-i="${i}" data-k="eis">${s.eisName?esc(s.eisName):'EIS 파일 넣기'}</button><button type="button" class="link nm" data-i="${i}" data-k="dis">${s.disName?esc(s.disName):'방전 곡선 파일 넣기'}</button></div>`).join('')+`<div class="two"><button class="tb" type="button" data-act="add">+ 그룹</button><button class="tb" type="button" data-act="del">− 그룹</button></div>`;
  $('run').disabled=!(ST.slots.length&&ST.slots.every(s=>s.eis&&s.dis))}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function kindOf(name,text){const n=name.toLowerCase();if(/eis|임피|nyq/.test(n))return'eis';if(/dis|방전|curve|dvdq|곡선/.test(n))return'dis';const r=nums(text);return r.length&&r[0].length>=3?'eis':'dis'}
+function setHM(){const r=$('hR').value,w=$('hW').value;HM=(r===''&&w==='')?null:H.map(x=>(r===''||(Math.abs(x.chg-RATES[+r][0])<.01&&Math.abs(x.dis-RATES[+r][1])<.01))&&(w===''||x.lim==w))}
+function fillHist(chg,dis,lim){const i=RATES.findIndex(r=>Math.abs(r[0]-chg)<.05&&Math.abs(r[1]-dis)<.05);$('hR').value=i<0?'':String(i);$('hW').value=lim||''}
+function readBms(text){const o={};for(const l of text.split(/\r?\n/)){const c=l.split(/[,;\t]/);if(c.length<2)continue;const k=c[0].trim(),v=parseFloat(c[1]);if(!isFinite(v))continue;if(/efc|누적/i.test(k))o.efc=v;else if(/병렬|par/i.test(k))o.par=v;else if(/충전|chg|charge/i.test(k))o.chg=v;else if(/방전|dis/i.test(k))o.dis=v;else if(/하한|min/i.test(k))o.smin=v;else if(/상한|max/i.test(k))o.smax=v}if(o.efc)$('efc').value=Math.round(o.efc);if(o.par)$('par').value=Math.round(o.par);const W=o.smin!=null&&o.smax!=null?(o.smin<5&&o.smax>95?'A':o.smin<15&&o.smax>95?'B':o.smin<15&&o.smax>85?'C':''):'';fillHist(o.chg!=null?o.chg:-9,o.dis!=null?o.dis:-9,W);return o}
+function kindOf(name,text){const n=name.toLowerCase();if(/bms/.test(n)||/^\s*(항목|key)/i.test(text))return'bms';if(/eis|임피|nyq/.test(n))return'eis';if(/dis|방전|curve|dvdq|곡선/.test(n))return'dis';const r=nums(text);return r.length&&r[0].length>=3?'eis':'dis'}
 function idxOf(name){const m=name.match(/(\d+)/);return m?+m[1]-1:0}
 async function put(i,k,f){const x=await f.text();while(ST.slots.length<=i)ST.slots.push({});ST.slots[i][k]=x;ST.slots[i][k+'Name']=f.name}
-async function takeFiles(list,at){const fl=[...list];if(!fl.length)return;ST.truth=null;ST.real=null;ST.stale=false;useParams();$('reveal').disabled=true;
- for(const f of fl){const x=await f.text(),k=at&&at.k&&fl.length==1?at.k:kindOf(f.name,x),i=ST.mode=='cell'?0:(at&&at.i!=null?at.i:Math.min(idxOf(f.name),19));await put(i,k,f)}
+async function takeFiles(list,at){const fl=[...list];if(!fl.length)return;if(ST.truth||ST.real){$('hR').value='';$('hW').value=''}ST.truth=null;ST.real=null;ST.stale=false;useParams();$('reveal').disabled=true;
+ for(const f of fl){const x=await f.text(),k=at&&at.k&&fl.length==1?at.k:kindOf(f.name,x);if(k=='bms'){readBms(x);ST.bmsName=f.name;continue}const i=ST.mode=='cell'?0:(at&&at.i!=null?at.i:Math.min(idxOf(f.name),19));await put(i,k,f)}
  renderSlots();setStatus(ST.slots.every(s=>s.eis&&s.dis)?'파일 준비 끝. 분석 ▶을 누르세요.':'빈 칸에 파일을 더 넣어 주세요.',0)}
 /* ---------- 분석 */
 function analyseData(s,Na,par){const d0=readEis(s.eis),c0=readDis(s.dis),qmax=Math.max(...c0.q),ok=p=>{const q=qmax/p;return q>=.55*BASE.Qend&&q<=1.08*BASE.Qend};
@@ -255,7 +258,7 @@ async function runModule(){ST.noC=[];ST.parFix=[];const Na=+$('efc').value,par=M
  for(let i=0;i<n;i++){setStatus(`그룹 ${i+1}/${n}: EIS 원호 맞춤 → 온도 확률 → 봉우리`,i/n*.85);setBusy(true,`분석 중 · 그룹 ${i+1}/${n}`);$('mr'+i).className='run';await frame();const A=analyseData(ST.slots[i],Na,par);let ff=fitFull(A.d,[pRef.slice()],1200);if(ff.f>.02)ff=fitFull(A.d,[ff.x,pRef.map((v,j)=>j==3?v-1.2:v)],1200);const pf=ff.x,F=finish(A,pf);ST.blocks.push(F);if(A.fz.noC)(ST.noC=ST.noC||[]).push(i+1);if(A.parFixed)(ST.parFix=ST.parFix||[]).push(`그룹 ${i+1}→${A.par}`);
   const p=pT(F.w),best=p.indexOf(Math.max(...p));const tr=$('mr'+i);tr.className='';tr.cells[1].textContent=(100*(1-A.La)).toFixed(1)+' %';tr.cells[2].innerHTML=`<span class="mini"><u>${p.map(v=>`<i style="height:${Math.max(2,22*v)}px" title="${Math.round(100*v)}%"></i>`).join('')}</u></span> ${p.map(v=>Math.round(100*v)).join('·')}`;tr.cells[3].textContent=`${TS[best]} °C (${Math.round(100*p[best])}%)`}
  setStatus('모듈 곡선 계산 중…',.9);setBusy(true,'분석 중 · 모듈 곡선');await frame();$('p4').classList.add('on');future(true)}
-async function analyse(){setBusy(true,'분석 중');$('run').disabled=true;$('gen').disabled=true;$('reveal').disabled=true;$('truth').className='truth';$('lgT').hidden=true;ST.showTruth=false;
+async function analyse(){setHM();setBusy(true,'분석 중');$('run').disabled=true;$('gen').disabled=true;$('reveal').disabled=true;$('truth').className='truth';$('lgT').hidden=true;ST.showTruth=false;
  try{ST.mode=='cell'?await runCell():await runModule();setStatus((ST.truth||ST.real?'끝. 정답 공개로 실제와 비교해 보세요.':'끝.')+(ST.parFix&&ST.parFix.length?` 병렬 셀 수가 파일과 안 맞아 파일 기준으로 고쳐 계산했습니다(${ST.parFix.join(', ')}).`:'')+(ST.mode=='mod'&&ST.noC&&ST.noC.length?` 그룹 ${ST.noC.join(', ')}에서 방전 곡선 봉우리 C를 찾지 못해, 그 그룹은 SOC 범위 확률을 빼고 계산했습니다.`:''),1);$('reveal').disabled=!(ST.truth||ST.real)||ST.stale}catch(e){setStatus(e.message,0)}finally{$('run').disabled=false;$('gen').disabled=false;setBusy(false)}}
 /* ---------- 앞날 */
 function F_(){return{T:+$('fT').value,W:$('fW').value,R:+$('fR').value}}
@@ -312,7 +315,7 @@ function drawMain(){const s=$('sMain'),W=s.clientWidth,Hh=s.clientHeight;if(!W||
 const KX=JSON.parse(document.getElementById('kitex').textContent);
 function rIdx(K){return RATES.findIndex(r=>Math.abs(r[0]-K.chg)<.05&&Math.abs(r[1]-K.dis)<.05)}
 $('kit').addEventListener('click',()=>{if(ST.mode!='cell')setMode('cell');const K=KX;useParams(K.hold);ST.truth=null;ST.real=K;ST.stale=false;ST.showTruth=false;
- $('efc').value=Math.round(K.ta);$('par').value=1;ST.slots=[{eis:K.eisCsv,dis:K.disCsv,eisName:`KIT_${K.cell}_EIS.csv`,disName:`KIT_${K.cell}_방전곡선.csv`}];
+ $('efc').value=Math.round(K.ta);$('par').value=1;fillHist(K.chg,K.dis,K.lim);ST.slots=[{eis:K.eisCsv,dis:K.disCsv,eisName:`KIT_${K.cell}_EIS.csv`,disName:`KIT_${K.cell}_방전곡선.csv`}];
  $('fT').value=K.T;$('fW').value=K.lim;$('fR').value=rIdx(K);$('vT').textContent=K.T+' °C';$('reveal').disabled=true;$('truth').className='truth';$('lgT').hidden=true;renderSlots();
  setStatus(`실제 KIT 셀 ${K.cell}(누적 ${Math.round(K.ta).toLocaleString()}회)를 넣었습니다. 이 셀의 시험 조건 셀 3개를 모두 학습에서 뺀 모델로 계산합니다. 분석 ▶을 누르세요.`,0)});
 function revealReal(noDraw){const K=ST.real,F=ST.F||F_(),ri=rIdx(K),el=$('truth');
@@ -341,7 +344,7 @@ function setMode(m){ST.mode=m;ST.real=null;ST.stale=false;useParams();$('kit').h
  $('gen').textContent=m=='cell'?'가상 셀 만들기':'가상 모듈 만들기';$('par').value=m=='cell'?1:3;ST.slots=m=='cell'?[{}]:[{},{},{},{}];ST.blocks=[];ST.r=null;ST.truth=null;$('reveal').disabled=true;$('truth').className='truth';$('sMain').innerHTML='';$('p4').classList.remove('on');renderSlots();setStatus('준비. '+(m=='cell'?'가상 셀을 만들거나 파일을 여세요.':'가상 모듈을 만들거나 그룹별 파일을 여세요.'),0)}
 let seed=(Date.now()%100000)|0;
 $('gen').addEventListener('click',()=>{ST.real=null;ST.stale=false;useParams();const v=ST.mode=='cell'?virtualCell(seed++):virtualModule(seed++,4);if(!v){setStatus('고른 조건으로 무릎 전 가상 셀을 만들지 못했습니다. 조건을 바꿔 보세요.',0);return}
- ST.truth=v;$('efc').value=v.Na;$('par').value=ST.mode=='cell'?1:3;ST.slots=v.blocks.map((b,i)=>ST.mode=='cell'?{eis:b.eisCsv,dis:b.disCsv,eisName:'가상셀_EIS.csv',disName:'가상셀_방전곡선.csv'}:{eis:b.eisCsv,dis:b.disCsv,eisName:`그룹${i+1}_EIS.csv`,disName:`그룹${i+1}_방전곡선.csv`});
+ ST.truth=v;{const hs=v.blocks.map(b=>H[b.h]),same=f=>hs.every(x=>f(x)==f(hs[0]));fillHist(same(x=>x.chg+'/'+x.dis)?hs[0].chg:-9,same(x=>x.dis)?hs[0].dis:-9,same(x=>x.lim)?hs[0].lim:'')}$('efc').value=v.Na;$('par').value=ST.mode=='cell'?1:3;ST.slots=v.blocks.map((b,i)=>ST.mode=='cell'?{eis:b.eisCsv,dis:b.disCsv,eisName:'가상셀_EIS.csv',disName:'가상셀_방전곡선.csv'}:{eis:b.eisCsv,dis:b.disCsv,eisName:`그룹${i+1}_EIS.csv`,disName:`그룹${i+1}_방전곡선.csv`});
  renderSlots();if(ST.mode=='mod')$('mRows').innerHTML='';setStatus((ST.mode=='cell'?'가상 셀':'가상 모듈(3P × 4그룹)')+'을 만들었습니다. 과거 조건은 숨김. 분석 ▶을 누르세요.',0)});
 $('open').addEventListener('click',()=>$('fileIn').click());$('fileIn').addEventListener('change',e=>{takeFiles(e.target.files);e.target.value=''});
 let pick=null;document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('button[data-k],button[data-act]');if(!b)return;if(b.dataset.act){if(b.dataset.act=='add'&&ST.slots.length<12)ST.slots.push({});if(b.dataset.act=='del'&&ST.slots.length>1)ST.slots.pop();ST.truth=null;$('reveal').disabled=true;renderSlots();return}pick={i:+b.dataset.i,k:b.dataset.k};$('fileOne').click()});
@@ -349,7 +352,7 @@ $('fileOne').addEventListener('change',e=>{if(pick&&e.target.files[0])takeFiles(
 document.addEventListener('dragover',e=>{e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.toggle('over',x.contains(e.target)))});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'))});
 document.addEventListener('drop',e=>{e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'));const sl=e.target.closest&&e.target.closest('[data-i]'),bt=e.target.closest&&e.target.closest('[data-k]');takeFiles(e.dataTransfer.files,sl?{i:+sl.dataset.i,k:bt?bt.dataset.k:null}:null)});
-TON=$('tOn').checked;$('tOn').addEventListener('change',e=>{TON=e.target.checked;if(ST.blocks&&ST.blocks.length){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false)}});
+TON=$('tOn').checked;['hR','hW'].forEach(id=>$(id).addEventListener('change',()=>{setHM();if(ST.blocks&&ST.blocks.length&&!ST.stale){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false);setStatus('BMS 과거 조건을 바꿨습니다. 과거 온도 막대까지 다시 그리려면 분석 ▶을 누르세요.',1)}}));$('tOn').addEventListener('change',e=>{TON=e.target.checked;if(ST.blocks&&ST.blocks.length){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false)}});
 $('run').addEventListener('click',analyse);$('reveal').addEventListener('click',reveal);$('fT').addEventListener('input',()=>future(false));['fW','fR','tgt'].forEach(id=>$(id).addEventListener('change',()=>future(false)));
 $('tCell').addEventListener('click',()=>setMode('cell'));$('tMod').addEventListener('click',()=>setMode('mod'));
 $('aE').textContent=Math.round(100*P.eis.loco_ba)+' %';$('aD').textContent=Math.round(100*P.dva.loco_ba)+' %';$('nRef').textContent=P.ref.n;
