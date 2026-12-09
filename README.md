@@ -23,7 +23,7 @@
 ## 무엇으로 계산하나
 - **수명 모형**: KIT LG HG2(NMC/흑연·SiO 18650) 공개 노화 자료로 만든 예측기. 무릎 전 SOH 곡선(V4c, 지금 잰 SOH 한 점으로 맞춤), 무릎 시점(E10b), 무릎 뒤 기울기(S2st). 과거 조건 48가지(온도 4 × SOC 범위 3 × 충방전 속도 4)를 확률로 섞습니다.
 - **EIS**: 인덕턴스 + 저항 + 두 원호(느린 원호 지수 0.836 고정) 모형을 Nelder–Mead로 맞춰 R1, τ1을 얻고 신품 기준과 비교합니다.
-- **온도 바꾸기**: 앞으로 온도가 과거와 다르면 지금 손실 높이에서 새 온도 곡선으로 갈아타고, 옮긴 뒤 열화에 1.41배를 곱합니다(다른 셀 자료의 중앙값).
+- **온도 바꾸기**: 앞으로 온도가 과거와 다르면 지금 손실 높이에서 새 온도 곡선으로 갈아탑니다. 과거 도금 손상은 앞으로 도금을 키우고(×1.32 속도), 과거 고온 SEI 손상은 앞으로 도금을 줄임(×0.83 속도) — Feinauer 2024, SOH 86 % 기준, 다른 셀.
 
 ## 믿을 수 있는 정도
 - KIT 33조건 조건 빼기(개발 점수): 무릎 전 SOH 오차 3.31(정보 없이) → 2.31(EIS) → 1.75 %p(과거 조건 앎), 무릎 시점 오차 38 → 26 → 13 %.
@@ -40,6 +40,7 @@
 ## 자료
 - KIT: M. Luh, T. Blank, "Comprehensive battery aging dataset: capacity and impedance fade measurements of a lithium-ion NMC/C-SiO cell", RADAR4KIT, DOI 10.35097/1969 (CC BY 4.0); 논문 Sci. Data 11 (2024) 1004, DOI 10.1038/s41597-024-03831-x.
 - Sandia: Preger et al. 2020, J. Electrochem. Soc., 10.1149/1945-7111/abae37.
+- 온도 전환 배수: Feinauer et al., "Temperature-driven path dependence in Li-ion battery cyclic aging", J. Power Sources 594 (2024) 233948, DOI 10.1016/j.jpowsour.2023.233948.
 - 이 저장소에는 KIT 원자료 전체는 없고, 예측기 매개변수, 신품 기준 스펙트럼·방전 곡선, 실제 KIT 셀 P046_2 한 개의 측정값(EIS·방전 곡선·SOH 기록, CC BY 4.0, 위 KIT 자료에서 가공)만 들어 있습니다.
 
 배터리 수명 예측 팀 프로젝트(트랙 C)의 발표 시연용입니다.
