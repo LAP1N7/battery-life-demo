@@ -1,6 +1,6 @@
 # BatteryLife Analyzer (시연판)
 
-기록 없는 중고 리튬이온 셀(또는 병렬 그룹으로 된 모듈)의 **EIS 파일**과 **방전 곡선 파일**을 넣으면, 과거 노화 온도를 확률로 읽고 앞으로의 SOH 곡선과 무릎(급락) 시점을 그리는 브라우저 프로그램입니다. 설치 없이 `index.html` 하나로 돌아갑니다.
+기록 없는 중고 리튬이온 셀(또는 병렬 그룹으로 된 모듈)의 **EIS 파일**과 **방전 곡선 파일**을 넣으면, 과거 노화 온도를 확률로 읽고 앞으로의 SOH 곡선을 그리고 무릎(급락)은 500 EFC 안에 올 확률과 경고로 보여 주는 브라우저 프로그램입니다. 설치 없이 `index.html` 하나로 돌아갑니다.
 
 ## 쓰는 법
 1. **셀** 탭: `가상 셀 만들기`나 `실제 KIT 셀`을 누르거나, EIS 파일과 방전 곡선 파일을 창에 끌어다 놓습니다. BMS 누적 사용량(EFC)을 넣습니다.
@@ -24,8 +24,10 @@
 - **수명 모형**: KIT LG HG2(NMC/흑연·SiO 18650) 공개 노화 자료로 만든 예측기. 무릎 전 SOH 곡선(V4c, 지금 잰 SOH 한 점으로 맞춤), 무릎 시점(T2: 기전별 손상 속도 도금·저SOC·고온 SEI의 합, 고온 SEI 항은 회당 운전 시간의 0.91제곱에 비례), 무릎 뒤 기울기(S2st). 과거 조건 48가지(온도 4 × SOC 범위 3 × 충방전 속도 4)를 확률로 섞고, KIT로 시험한 조건은 같은 조건 셀의 무릎에 맞춘 보정을 씁니다.
 - T2는 사전 기준을 통과하지 못했고(EV 오차 24.7 %, 기준 20 %), EV 편향을 줄이려고 사후 채택; 시간 지수 0.91 (EV 기준 구간 0.59–1.25)
 - **EIS**: 인덕턴스 + 저항 + 두 원호(느린 원호 지수 0.836 고정) 모형을 Nelder–Mead로 맞춰 R1, τ1을 얻고 신품 기준과 비교합니다.
-- **온도 바꾸기**: 앞으로 온도가 과거와 다르면 지금 손실 높이에서 새 온도 곡선으로 갈아탑니다. 과거 도금 손상 → 앞으로 도금 ×1.32 (Feinauer 2024), 과거 깊은 방전 → ×1.1–1.4 중 하한 ×1.1 (Kim 2025, MJ1) · 과거 고온 SEI 효과는 문헌마다 부호가 달라 넣지 않음. 과거와 앞으로 조건이 다르면 손상을 비율대로 더한 값(선형 누적)이며 HG2로 검증하지 않았습니다. 가혹→완만 전환 직후 일시적 용량 회복 약 +1 %p(Kim 2025).
-- **상업용 ESS 모드**: `ESS 표준`·`ESS 하루 2회`·`ESS 냉방 약함` 버튼이나 하루 사이클 수·쉬는 SOC를 넣으면 회당 시간 = 24 ÷ 하루 사이클로 보고, 시험 쉼 시간 너머의 달력 열화(KIT 보관 셀 P001–P016 48개, 595일로 맞춘 C4 식, 등가 시간 합성)를 무릎 전 SOH에 더하고, 회당 10시간을 넘으면 무릎을 달력 증분 규칙으로 계산해 년 단위로도 보여 줍니다. 무릎은 세 계산 방식(달력 증분, T2 외삽, T2 10시간에서 자름)의 범위를, 10년 달력 손실은 조건 빼기 흩어짐(×0.80–1.28)을 함께 냅니다(10–90 %·0.33C의 무릎과 595일 넘는 달력은 외삽).
+- **온도 바꾸기**: 앞으로 온도가 과거와 다르면 지금 손실 높이에서 새 온도 곡선으로 갈아탑니다. 과거와 앞으로 조건이 다르면 손상을 비율대로 더한 값(선형 누적)이며 HG2로 검증하지 않았습니다. 예전 문헌 배수(도금 ×1.32, 깊은 방전 ×1.1, 가혹→완만 회복 +1 %p)는 2026-12-10에 뺐습니다(문헌 숫자를 우리 기준으로 바꾼 과정에 근거 부족).
+- **조건 전환 문헌 방향** (기본 결과에 숫자로 넣지 않음): 경로 효과의 공통 원인은 리튬 도금이고, 실리콘이 든 흑연 음극은 늙을수록 도금이 쉬워집니다. 가혹한 조건에서 완만한 조건으로 바꾸면 열화는 느려지지만 새 셀 상태로 돌아가지는 않습니다. 40 → 25 °C 전환 뒤 무릎 근거는 논문 하나(Hamar 2024)입니다. KIT 셀은 한 조건으로 끝까지 쓴 셀이라 조건 전환 효과는 검증하지 않음.
+- **문헌 참고값 줄**: 과거 손상의 절반 이상(φ_pl ≥ 0.5)이 앞으로와 다른 조건의 도금 손상이면, 무릎 확률 아래에 앞으로 도금 속도를 Feinauer 2024 남은 수명 환산값(R 0.585, 범위 0.44–0.69)으로 빠르게 한 확률을 따로 보입니다(검증 안 함, 경고 판정에는 쓰지 않음).
+- **상업용 ESS 모드**: `ESS 표준`·`ESS 하루 2회`·`ESS 냉방 약함` 버튼이나 하루 사이클 수·쉬는 SOC를 넣으면 회당 시간 = 24 ÷ 하루 사이클로 보고, 시험 쉼 시간 너머의 달력 열화(KIT 보관 셀 P001–P016 48개, 595일로 맞춘 C4 식, 등가 시간 합성)를 무릎 전 SOH에 더하고, 회당 10시간을 넘으면 무릎을 달력 증분 규칙으로 계산해 년 단위로도 보여 줍니다. 무릎은 새 셀 기준 모형 계산으로 세 계산 방식(달력 증분, T2 외삽, T2 10시간에서 자름)의 범위를, 10년 달력 손실은 조건 빼기 흩어짐(×0.80–1.28)을 함께 냅니다(10–90 %·0.33C의 무릎과 595일 넘는 달력은 외삽).
 
 ## 믿을 수 있는 정도
 
@@ -33,14 +35,14 @@
 
 | 출력 | 범위 근거 | 셀/조건 수 | 검증 여부 |
 |---|---|---|---|
-| 시험한 조건, 0–10 °C | 같은 조건 셀 하나 빼기(규칙 A 무릎), 80 %가 ±6.1 % 안 | 21셀 | 검증 |
-| 시험한 조건, 25–40 °C | 같은 조건 셀 하나 빼기, 80 %가 ±14 % 안 | 약 13셀 / 6조건 | 검증(수 적음) |
-| 처음 보는 조건, 0–10 °C | 조건 빼기, ±20 % | 23셀 | 검증 |
-| 처음 보는 조건, 25–40 °C | 조건 빼기, ×1.5–1.6 | 21셀 / 14조건 | 검증 |
-| 25 °C 이하 느린 조건(ESS 비슷) | ±21 % | 25셀 / 10조건 | 사후 묶음 |
+| 무릎 80 % 범위 (남은 무릎 표본의 14.5–85.5 % 분위, 화면에는 표시하지 않음) | 조건 빼기: 손실 2–12 % 점검의 무릎 81.5 %, 12–20 % 점검의 무릎 78.3 %가 범위 안 (0–10 °C 76 / 75 %, 25·40 °C 완속 98 / 83 %, 25·40 °C 급속 86 / 84 %). 반폭 중앙값 ±43.6 % / ±65.2 %. 12–20 % 점검에서는 무릎의 16 %가 범위보다 먼저 옴(명목 10 %) | 무릎 335 / 221개, 31 / 29조건 | 검증(개발 자료) |
 | EV 주행 프로필(T2) | 중앙 오차 25 % | 12조건 | 사후, 20 % 기준 미달 |
 | 섞인 과거·조건 전환 | 없음 | – | 시나리오 |
 | ESS 년수·달력 열화 | 보관 셀 맞춤(595일까지), 그 뒤 외삽 | 48셀 | 시나리오 |
+| 500 EFC 안 무릎 경고(화면 첫 줄, 묶음별 기준 확률 0.434 / 0.343 / 0.242 이상) | 조건 빼기: 무릎이 온 점검의 74.9 % [61–88 %]에 경고, 무릎이 오지 않은 점검의 9.9 %에 잘못 경고, 경고 없음 중 무릎 11.4 % (25·40 °C 완속: 74.0 %, 8.8 %, 4.3 %) | 1,164점검 / 39조건 | 미리 정한 기준(무릎 셀의 80 % 이상 경고) 미달 |
+
+- 무릎은 날짜나 범위 없이 "지금부터 500 EFC 안에 무릎이 올 확률"과 경고로만 보여 줍니다(500 EFC는 하루 1회면 약 1.4년). 그림에도 무릎 표시와 무릎 뒤 선은 없습니다. 확률 보정은 아직 하지 않았습니다(항등). 경고 없음은 안전하다는 뜻이 아닙니다. 위 숫자는 KIT 개발 자료(한 조건으로 끝까지 쓴 셀)입니다.
+- SOH 곡선: 재사용 시점(손실 12–20 %), 과거 모름, 셀 가중 80번째 백분위 오차가 10–90 % 창 0.49 %p, 25 °C 천천히 충전 전체 1.96 %p입니다(KIT 개발 자료). 화면의 반폭은 (q90 − q10)/2입니다. 손실 12 % 미만 셀은 25·40 °C 완속 충전에서 SOH 예측이 약 2 %p 높게(낙관적으로) 나오는 경향이 있습니다(KIT 검증).
 
 - KIT 33조건 조건 빼기(개발 점수): 무릎 전 SOH 오차 3.31(정보 없이) → 2.31(EIS) → 1.75 %p(과거 조건 앎), 무릎 시점 오차 38 → 26 → 13 %.
 - 같은 셀, 다른 연구실(Sandia): SOH 오차 3.07 %p(15 °C 빼면 2.5). 봉인 시험은 아닙니다.
@@ -56,8 +58,15 @@
 ## 자료
 - KIT: M. Luh, T. Blank, "Comprehensive battery aging dataset: capacity and impedance fade measurements of a lithium-ion NMC/C-SiO cell", RADAR4KIT, DOI 10.35097/1969 (CC BY 4.0); 논문 Sci. Data 11 (2024) 1004, DOI 10.1038/s41597-024-03831-x.
 - Sandia: Preger et al. 2020, J. Electrochem. Soc., 10.1149/1945-7111/abae37.
-- 온도 전환 배수: Feinauer et al., "Temperature-driven path dependence in Li-ion battery cyclic aging", J. Power Sources 594 (2024) 233948, DOI 10.1016/j.jpowsour.2023.233948.
-- 깊은 방전 이력·가혹→완만 회복: Kim et al., "Degradation path prediction of lithium-ion batteries under dynamic operating sequences", Energy Environ. Sci. 18 (2025) 3784, DOI 10.1039/d4ee04787g (NMC811/Gr-SiOx MJ1, 25 °C).
+- 조건 전환 문헌 방향(기본 결과에 숫자로 넣지 않음; 문헌 참고값 줄은 Feinauer만 씀; 예전 배수의 출처였던 앞의 두 편 포함):
+  - Feinauer et al., "Temperature-driven path dependence in Li-ion battery cyclic aging", J. Power Sources 594 (2024) 233948, DOI 10.1016/j.jpowsour.2023.233948.
+  - Kim et al., "Degradation path prediction of lithium-ion batteries under dynamic operating sequences", Energy Environ. Sci. 18 (2025) 3784, DOI 10.1039/d4ee04787g (NMC811/Gr-SiOx MJ1, 25 °C).
+  - Hamar et al., "Investigating the Path Dependent Aging Behavior of Nickel Cobalt Aluminum Oxide Cathode Batteries During High C-rate Cycling Conditions", J. Electrochem. Soc. 171 (2024) 020555, DOI 10.1149/1945-7111/ad2952.
+  - Flügel et al., "Detection of Li Deposition on Si/Graphite Anodes from Commercial Li-Ion Cells: A Post-Mortem GD-OES Depth Profiling Study", J. Electrochem. Soc. 169 (2022) 050533, DOI 10.1149/1945-7111/ac70af.
+  - Ayari et al., "Time and Temperature Dependent Aging Mechanisms in Commercial Lithium-Ion Cells with SiOx/Graphite Anodes", J. Electrochem. Soc. 173 (2026) 160510, DOI 10.1149/1945-7111/ae959d.
+  - Harlow et al., "A Wide Range of Testing Results on an Excellent Lithium-Ion Cell Chemistry to be used as Benchmarks for New Battery Technologies", J. Electrochem. Soc. 166 (2019) A3031, DOI 10.1149/2.0981913jes.
+  - Ezeigwe et al., "Degradation of a Lithium-Ion Battery Cell for Enhanced First and Second Life: Effects of Temperature, Orientation, C-Rate and State of Charge", Batteries 12 (2026) 121, DOI 10.3390/batteries12040121.
+  - Coron et al., "Impact of Lithium-Ion Cell Condition on Its Second Life Viability", J. Electrochem. Soc. 167 (2020) 110556, DOI 10.1149/1945-7111/aba703.
 - 이 저장소에는 KIT 원자료 전체는 없고, 예측기 매개변수, 신품 기준 스펙트럼·방전 곡선, 실제 KIT 셀 P046_2 한 개의 측정값(EIS·방전 곡선·SOH 기록, CC BY 4.0, 위 KIT 자료에서 가공)만 들어 있습니다.
 
 배터리 수명 예측 팀 프로젝트(트랙 C)의 발표 시연용입니다.
