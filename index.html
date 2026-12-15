@@ -185,10 +185,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <p class="use-v" id="useV" aria-live="polite"></p>
     <div class="use-g" id="useG" hidden></div>
     <details class="more" id="useD" hidden><summary>판정 방법과 한계</summary><div class="in">
-     <p><b>순서</b>: ESS로 요구 수명 7년을 채우면 ESS, 못 채우면 통신 백업, 백업으로도 5년이 안 되거나 지금 SOH가 70 % 미만이면 재활용 검토. 막대는 예상 수명을 요구 수명으로 나눈 값입니다.</p>
+     <p><b>판정</b>: 예상 수명을 요구 수명으로 나눈 값을 두 용도에서 비교해, 예측 1,000회 가운데 더 많이 앞선 용도를 추천합니다. 67 % 이상 앞서면 '뚜렷'으로 표시합니다.</p>
+     <p><b>제외</b>: 예상 수명(중앙값)이 5년 미만인 용도는 후보에서 뺍니다. 두 용도 모두 5년 미만이거나 지금 SOH가 70 % 미만이면 재활용 검토입니다.</p>
      <p><b>ESS</b>: 25 °C, SOC 10–90 %, 0.33C/0.33C, 하루 1회, 쉬는 SOC 50 %. 수명 끝은 예측 knee(누적 확률 50 %)입니다.</p>
-     <p><b>통신 백업</b>: 25 °C, SOC 0–100 %, 0.33C/0.33C, 10일에 1회, 쉬는 SOC 100 %. 수명 끝은 예측 SOH 곡선이 70 %에 닿을 때입니다. 요구 수명 10년.</p>
-     <p><b>한계</b>: 두 용도 모두 모델 계산이고 실제 운전으로 확인하지 않았습니다. ESS의 knee는 예측 범위가 넓어, 요구 수명 근처의 셀은 '경계'로 표시합니다. 드물게 쓰는 백업의 knee는 정할 자료가 없어 넣지 않았습니다. KIT 보관 시험은 595일이고 그 뒤는 외삽입니다.</p></div></details>
+     <p><b>통신 백업</b>: 25 °C, SOC 0–100 %, 0.33C/0.33C, 10일에 1회, 쉬는 SOC 100 %. 수명 끝은 예측 SOH 곡선이 설치 시 용량의 80 %에 닿을 때입니다. 요구 수명 10년.</p>
+     <p><b>한계</b>: 두 용도 모두 모델 계산이고 실제 운전으로 확인하지 않았습니다. ESS의 knee는 예측 범위가 넓어 '뚜렷'이 아닌 추천이 많습니다. 드물게 쓰는 백업의 knee는 정할 자료가 없어 넣지 않았고, 그래서 많이 닳은 셀의 백업 수명은 길게 나올 수 있습니다. KIT 보관 시험은 595일이고 그 뒤는 외삽입니다.</p></div></details>
    </section>
    <section id="cellView" class="diag"><h3 class="sec">진단 <span class="k">측정 파일에서 읽은 것</span></h3>
    <div class="grid">
@@ -601,13 +602,14 @@ document.addEventListener('dragover',e=>{e.preventDefault();document.querySelect
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'))});
 document.addEventListener('drop',e=>{e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.remove('over'));const sl=e.target.closest&&e.target.closest('[data-i]'),bt=e.target.closest&&e.target.closest('[data-k]');takeFiles(e.dataTransfer.files,sl?{i:+sl.dataset.i,k:bt?bt.dataset.k:null}:null)});
 TON=$('tOn').checked;syncTu();[...MIXID,'hW','hTu'].forEach(id=>$(id).addEventListener('change',()=>{setHM();if(ST.blocks&&ST.blocks.length&&!ST.stale){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false);setStatus('BMS 과거 조건을 바꿨습니다. 과거 온도 막대까지 다시 그리려면 분석 ▶을 누르세요.'+(ST.hmDrop?' 과거 충전·방전 속도 짝이 KIT 조건에 없어 방전 속도는 뺐습니다.':''),1)}}));$('tOn').addEventListener('change',e=>{TON=e.target.checked;if(ST.blocks&&ST.blocks.length){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false)}});
-/* 2026-12-15 추천 용도: 조건과 요구 수명은 팀원이 정한 값. 끝 기준은 ESS = 예측 knee(중앙), 백업 = SOH 70 %(팀원의 재활용 기준과 같은 값). 순서: ESS 7년 → 백업 5년 이상 → 재활용 검토 (use_select/scen.js 비교) */
-const USES={ess:{F:{T:25,W:'C',R:0},cpd:1,sr:.5,req:7},bak:{F:{T:25,W:'A',R:0},cpd:.1,sr:1,req:10}},USEY=30,USEN={ess:'ESS',bak:'통신 백업'};
-function useCalc(b){const keep=[ESS,HRS.f],soh=1-b.I.La,o={soh};try{for(const k in USES){const u=USES[k];ESS={cpd:u.cpd,h:24/u.cpd,sr:u.sr,srOut:false};HRS.f=Math.min(ESS.h,HMAX);const q=predict({...b.I,n:1000,tgt:70},b.w,u.F,USEY*365*u.cpd),s=Array.from(k=='ess'?q.drK:q.drC,v=>Math.min(v/(u.cpd*365),USEY)).sort((x,y)=>x-y);o[k]={lo:qt(s,.1),m:qt(s,.5),hi:qt(s,.9)};o[k].f=o[k].m/u.req}}finally{ESS=keep[0];HRS.f=keep[1]}
- o.pick=soh<.7?null:o.ess.f>=1?'ess':o.bak.m>=5?'bak':null;return o}
+/* 2026-12-15 추천 용도: 조건과 요구 수명은 팀원이 정한 값. 끝 기준은 ESS = 예측 knee, 백업 = 0.8 × 입고 SOH(knee 제외). 팀원의 확정 규칙: SOH 70 % 미만 재활용 → 중앙 5년 미만 용도 제외 → 같은 뽑기끼리 (수명 ÷ 요구 수명)을 비교해 더 많이 이긴 용도, 67 % 이상이면 뚜렷 (use_select/rule_c.js) */
+const USES={ess:{F:{T:25,W:'C',R:0},cpd:1,sr:.5,req:7},bak:{F:{T:25,W:'A',R:0},cpd:.1,sr:1,req:10}},USEY=30,USEMIN=5,USEN={ess:'ESS',bak:'통신 백업'};
+function useCalc(b){const keep=[ESS,HRS.f],soh=1-b.I.La,o={soh};try{for(const k in USES){const u=USES[k];ESS={cpd:u.cpd,h:24/u.cpd,sr:u.sr,srOut:false};HRS.f=Math.min(ESS.h,HMAX);const q=predict({...b.I,n:1000,tgt:80*soh},b.w,u.F,USEY*365*u.cpd),d=Array.from(k=='ess'?q.drK:q.drC,v=>Math.min(v/(u.cpd*365),USEY)),s=d.slice().sort((x,y)=>x-y);o[k]={d,lo:qt(s,.1),m:qt(s,.5),hi:qt(s,.9)};o[k].f=o[k].m/u.req}}finally{ESS=keep[0];HRS.f=keep[1]}
+ const N=o.ess.d.length;let n=0;for(let i=0;i<N;i++)n+=o.bak.d[i]/USES.bak.req>o.ess.d[i]/USES.ess.req;const wb=n/N,okE=o.ess.m>=USEMIN,okB=o.bak.m>=USEMIN;delete o.ess.d;delete o.bak.d;
+ o.pick=soh<.7||!okE&&!okB?null:!okE?'bak':!okB?'ess':wb>.5?'bak':'ess';o.out=okE&&!okB?'bak':okB&&!okE?'ess':null;o.win=o.pick=='bak'?wb:1-wb;o.clear=o.win>=.67;return o}
 function useReset(){$('pUse').classList.remove('on');$('useV').innerHTML='';$('useG').hidden=$('useD').hidden=true}
-async function useRun(){if(!ST.blocks||!ST.blocks.length)return;$('useV').textContent='용도별 수명 계산 중…';await frame();try{const o=useCalc(ST.blocks[ST.blocks.length>1?ST.kneeB||0:0]),yr=v=>v>=USEY?USEY+'년 이상':v.toFixed(1)+'년',e=o.ess,b=o.bak,near=o.soh>=.7&&Math.abs(e.f-1)<.1;
- $('useV').innerHTML=!o.pick?`<b>재활용 검토</b>${o.soh<.7?'지금 SOH 70 % 미만':'두 용도 모두 수명 부족'}`:o.pick=='ess'?`<b>ESS</b>요구 수명 ${USES.ess.req}년 충족${near?' · 경계':''}`:`<b>통신 백업</b>ESS로는 요구 ${USES.ess.req}년의 ${Math.round(100*e.f)} %${near?' · 경계':''}`;
+async function useRun(){if(!ST.blocks||!ST.blocks.length)return;$('useV').textContent='용도별 수명 계산 중…';await frame();try{const o=useCalc(ST.blocks[ST.blocks.length>1?ST.kneeB||0:0]),yr=v=>v>=USEY?USEY+'년 이상':v.toFixed(1)+'년',short=k=>o[k].f<1?` · 요구 ${USES[k].req}년 미달`:'';
+ $('useV').innerHTML=!o.pick?`<b>재활용 검토</b>${o.soh<.7?'지금 SOH 70 % 미만':'두 용도 모두 예상 수명 5년 미만'}`:`<b>${USEN[o.pick]}</b>예측의 ${Math.round(100*o.win)} %에서 우세${o.clear?' · 뚜렷':''}${o.out?` · ${USEN[o.out]}는 5년 미만으로 제외`:''}${short(o.pick)}`;
  const mx=2,pc=v=>Math.min(100*v/mx,100);$('useG').innerHTML=['ess','bak'].map(k=>{const x=o[k],q=USES[k].req;return`<div class="use-r ${o.pick==k?'on':''}"><b>${USEN[k]}</b><div class="bx" role="img" aria-label="${USEN[k]} 예상 수명 ${yr(x.m)}, 요구 ${q}년"><i style="width:${pc(x.f)}%"></i><u style="left:${pc(x.lo/q)}%;width:${Math.max(pc(x.hi/q)-pc(x.lo/q),.5)}%"></u><s style="left:${pc(1)}%"></s></div><div class="yr"><b>${yr(x.m)}</b> / 요구 ${q}년<span>80 % 범위 ${yr(x.lo)} – ${yr(x.hi)}</span></div></div>`}).join('')+'<div class="use-k"><em>│ 요구 수명</em> · 가는 선은 80 % 예측 범위</div>';
  $('useG').hidden=$('useD').hidden=false;$('pUse').classList.add('on');ST.use=o}catch(x){$('useV').textContent='계산하지 못했습니다: '+x.message}}
 $('run').addEventListener('click',analyse);$('reveal').addEventListener('click',reveal);$('fT').addEventListener('input',()=>future(false));['fW','fR','tgt','fH','fCpd','fSr'].forEach(id=>$(id).addEventListener('change',()=>future(false)));document.querySelectorAll('.esp').forEach(b=>b.addEventListener('click',()=>{$('fT').value=b.dataset.t;$('vT').textContent=b.dataset.t+' °C';$('fW').value='C';$('fR').value='0';$('fCpd').value=b.dataset.c;$('fSr').value='50';$('fH').value='';future(false)}));$('hH').addEventListener('input',()=>{const e=$('hH');delete e.dataset.auto;e.dataset.user='1'});['hD0','hD1'].forEach(id=>$(id).addEventListener('change',autoH,true));
