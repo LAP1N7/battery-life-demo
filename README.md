@@ -8,7 +8,8 @@
 3. 도구 막대에서 **앞으로 쓸 온도·SOC 범위·충방전 속도**를 바꾸면 곡선이 다시 그려집니다.
 4. **SOH 80 %(또는 75·70 %)까지**: 남은 사이클(EFC), 실제 충방전 횟수(EFC ÷ SOC 범위 깊이), 운전 시간(EFC × (1/충전 C + 1/방전 C), 쉬는 시간·정전압 충전 제외)을 냅니다. 무릎이 먼저 오면 무릎 뒤 기울기로 계산합니다.
 5. 가상 셀이나 실제 KIT 셀이면 `정답 공개`로 실제 과거 조건과 앞날을 겹쳐 봅니다. 누적 사용량(EFC)을 바꾸면 정답 기준과 달라지므로 정답 공개가 꺼집니다.
-   - `실제 KIT 셀`: KIT P046_2(25 °C · SOC 10–100 % · 0.33C/1C, 누적 1,080회) 실측 파일입니다. 이 셀의 시험 조건 셀 3개를 모두 학습에서 뺀 모델로 계산합니다. 셀 하나의 예라 정확도 근거는 아닙니다.
+   - `실제 KIT 셀`: KIT P025_1(0 °C · SOC 10–90 % · 0.33C/0.33C, 누적 789회) 실측 파일입니다. 과거 온도·SOC 범위·충방전 속도는 입력하지 않고 추정하며, `정답 공개`로 실제 이력과 비교합니다. 이 셀의 시험 조건 셀 3개를 모두 학습에서 뺀 모델로 계산합니다. 셀 하나의 예라 정확도 근거는 아닙니다.
+   - **용도 비교**: 분석 뒤 `두 용도 비교`를 누르면 같은 셀을 ESS(25 °C, SOC 10–90 %, 하루 1회, knee를 수명 끝, 요구 7년)와 통신 백업(25 °C, SOC 0–100 %, 10일에 1회, SOC 100 % 대기, 입고 용량의 80 %를 수명 끝, 요구 10년)으로 쓸 때의 예상 수명을 비교합니다. 백업 수명에는 knee를 넣지 않았고, 두 용도 모두 실제 운전으로 확인한 값이 아닙니다.
 6. **모듈** 탭: 그룹 칸마다 EIS·방전 곡선 파일을 버튼으로 넣거나 칸 위에 끌어다 놓습니다(`+ 그룹`/`− 그룹`으로 개수 조절). 칸 밖에 여러 파일을 한꺼번에 놓으면 이름의 번호(예: `module_block1_EIS.csv`)로 짝을 맞춥니다. 병렬 셀 수를 적습니다. 그룹마다 예측하고, 모듈은 가장 약한 그룹을 따릅니다.
 
 그래프 오른쪽 위 `그림 저장`(PNG)·`숫자 저장(CSV)`으로 결과를 내려받습니다.
@@ -69,6 +70,6 @@
   - Harlow et al., "A Wide Range of Testing Results on an Excellent Lithium-Ion Cell Chemistry to be used as Benchmarks for New Battery Technologies", J. Electrochem. Soc. 166 (2019) A3031, DOI 10.1149/2.0981913jes.
   - Ezeigwe et al., "Degradation of a Lithium-Ion Battery Cell for Enhanced First and Second Life: Effects of Temperature, Orientation, C-Rate and State of Charge", Batteries 12 (2026) 121, DOI 10.3390/batteries12040121.
   - Coron et al., "Impact of Lithium-Ion Cell Condition on Its Second Life Viability", J. Electrochem. Soc. 167 (2020) 110556, DOI 10.1149/1945-7111/aba703.
-- 이 저장소에는 KIT 원자료 전체는 없고, 예측기 매개변수, 신품 기준 스펙트럼·방전 곡선, 실제 KIT 셀 P046_2 한 개의 측정값(EIS·방전 곡선·SOH 기록, CC BY 4.0, 위 KIT 자료에서 가공)만 들어 있습니다.
+- 이 저장소에는 KIT 원자료 전체는 없고, 예측기 매개변수, 신품 기준 스펙트럼·방전 곡선, 실제 KIT 셀 P025_1, P046_2 두 개의 측정값(EIS·방전 곡선·SOH 기록, CC BY 4.0, 위 KIT 자료에서 가공)만 들어 있습니다.
 
 배터리 수명 예측 팀 프로젝트(트랙 C)의 발표 시연용입니다.
