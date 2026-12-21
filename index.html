@@ -44,7 +44,7 @@ input:disabled{opacity:.55}
 details.more{font-size:var(--fs2);color:var(--sub)}details.more>summary{cursor:pointer;color:var(--teal);font-weight:500;min-height:28px;display:flex;align-items:center;gap:6px;list-style:none;width:fit-content}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:"▸";font-size:11px}details.more[open]>summary::before{content:"▾"}
 .more .in{display:flex;flex-direction:column;gap:8px;padding:6px 0 2px}.more .in p{margin:0}
 .gobar{position:sticky;bottom:0;display:flex;gap:8px;padding:14px 0 16px;background:var(--win);margin-top:auto;z-index:2}
-/* 데이터 넣는 칸 */.dz{font:inherit;color:var(--ink);width:100%;min-height:190px;border:2px dashed color-mix(in srgb,var(--teal) 55%,var(--line));border-radius:12px;background:var(--tint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 14px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}.dz:hover,.dz:focus-visible,.dz.over{border-color:var(--teal);background:var(--band)}.dz b{font-size:clamp(17px,1.5vw,19px)}.dz span{font-size:var(--fs2);color:var(--sub)}.dz.has{min-height:104px}.bmsin{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#useF{margin-top:12px}/* 데이터 넣는 칸 */.dz{font:inherit;color:var(--ink);width:100%;min-height:190px;border:2px dashed color-mix(in srgb,var(--teal) 55%,var(--line));border-radius:12px;background:var(--tint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 14px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}.dz:hover,.dz:focus-visible,.dz.over{border-color:var(--teal);background:var(--band)}.dz b{font-size:clamp(17px,1.5vw,19px)}.dz span{font-size:var(--fs2);color:var(--sub)}.dz.has{min-height:104px}.bmsin{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .rx{border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:var(--fs2)}.rx[hidden]{display:none}.rx div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:2px 10px;padding:8px 12px}.rx div+div{border-top:1px solid var(--line)}.rx dt,.rx .t{font-weight:700;color:var(--teal)}.rx .v{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.rx .v small{display:block;font-size:inherit;color:var(--sub)}.rx .no .t,.rx .no .v{color:var(--red)}
 /* 추천 용도 */.use-v{margin:10px 0 0;font-size:var(--fs);color:var(--sub);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}.use-v:empty{display:none}.use-v b{font-size:clamp(24px,2.3vw,30px);line-height:1.15;color:var(--teal)}
 .use-g{display:grid;gap:16px;margin-top:14px}.use-r{display:grid;grid-template-columns:7em minmax(0,1fr) 11em;gap:6px 14px;align-items:center}.use-r>b{font-weight:500;color:var(--ink)}.use-r .bx{position:relative;height:26px;border-radius:6px;background:var(--chip)}.use-r .bx i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:color-mix(in srgb,var(--sub) 45%,var(--chip))}.use-r.on .bx i{background:var(--teal)}.use-r .bx s{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--org)}.use-r .yr{font-variant-numeric:tabular-nums;color:var(--ink)}.use-r .yr b{font-size:var(--fs)}.use-r .yr span{display:block;font-size:var(--fs2);color:var(--sub)}.use-k{font-size:var(--fs2);color:var(--sub)}.use-k em{font-style:normal;color:var(--org)}
@@ -98,7 +98,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <span class="busy" id="busy" hidden role="status"><i></i><b id="busyT">분석 중</b><em id="busyS"></em></span><div class="tabs" role="tablist"><button role="tab" id="tCell" aria-selected="true">셀</button><button role="tab" id="tMod" aria-selected="false">모듈</button></div></div>
  <div class="body">
   <aside>
-   <section class="step"><h3><i>1</i>데이터</h3>
+   <section class="step"><h3>데이터</h3>
     <input type="file" id="fileIn" accept=".csv,.txt" multiple hidden>
     <button type="button" class="dz" id="dz"><b>데이터를 여기에 놓으세요</b><span>EIS · 방전 곡선 · BMS 기록을 한꺼번에</span><span>모듈은 그룹 파일 전부 · 클릭하면 파일 선택</span></button>
     <div class="rx" id="rx" aria-live="polite" hidden></div>
@@ -128,7 +128,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
      <p class="k" id="modGenNote" hidden>모듈: 그룹끼리 SOC 범위·속도는 같고, 위치에 따라 온도가 다를 수 있습니다.</p></div></details>
     <p class="k files" id="dl">예시 파일: 이 페이지 폴더의 <a href="samples/">samples</a> (가상 셀 6개, 그중 초기 약 200회 3개 · 가상 모듈 1개 · 실제 KIT 셀 1개)</p>
    </section>
-   <section class="step"><h3><i>2</i>앞으로 운전 조건</h3>
+   <section class="step" style="display:none" aria-hidden="true"><h3>앞으로 운전 조건</h3>
     <div class="k">상업용 ESS</div>
     <div class="esss"><button class="tb esp" type="button" data-t="25" data-c="1" title="25 °C · SOC 10–90 % · 0.33C/0.33C · 하루 1회 · 쉬는 SOC 50 %">ESS 표준</button><button class="tb esp" type="button" data-t="25" data-c="2" title="25 °C · SOC 10–90 % · 0.33C/0.33C · 하루 2회 · 쉬는 SOC 50 %">ESS 하루 2회</button><button class="tb esp" type="button" data-t="35" data-c="1" title="35 °C(KIT 25·40 °C 사이 보간) · SOC 10–90 % · 0.33C/0.33C · 하루 1회 · 쉬는 SOC 50 %">ESS 냉방 약함</button></div>
     <p class="k">공통: SOC 10–90 % · 0.33C/0.33C · 쉬는 SOC 50 % · 냉방 약함은 35 °C(25·40 °C 사이 보간)<br>ESS를 10–90 %보다 좁은 SOC로 쓰면 SOH가 실제보다 높게 나올 수 있음(같은 셀 다른 연구실 확인)</p>
@@ -151,7 +151,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
    <div class="gobar"><button class="tb go" id="run" type="button" disabled>분석 ▶</button><button id="reveal" type="button" disabled style="display:none" aria-hidden="true"></button></div>
   </aside>
   <main>
-   <section class="pan big" id="p4"><h2><b id="b4" hidden>4</b>핵심 결과 <span class="k" id="head">앞으로의 SOH와 knee</span></h2>
+   <section id="cellView" class="diag"><h3 class="sec">진단 <span class="k">EIS로 열화 온도 추정</span></h3>
+   <div class="grid">
+     <div class="pan" id="p1"><h2><b>1</b>EIS 원호 맞춤</h2><div class="fig"><svg id="sNyq" role="img" aria-label="EIS 나이퀴스트 그림"></svg></div>
+      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#8A97A0" stroke-width="2" stroke-dasharray="4 3"/></svg>신품 기준</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="#D9822B"/></svg>측정</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#0F7A8A" stroke-width="2.5"/></svg>맞춘 모형</span></div>
+      <div class="read"><span>저항 R1</span><b id="oR1">–</b><span>반응 시간 τ1</span><b id="oTau">–</b><span>맞춤 오차</span><b id="oRm">–</b><span>손실 (방전 용량)</span><b id="oL">–</b></div></div>
+     <div class="pan" id="p2"><h2><b>2</b>열화 온도 확률</h2><div id="bT" style="margin-top:8px"></div><div class="k" id="tNote" style="margin-top:6px"></div></div>
+     <div class="pan" id="p3"><h2><b>3</b>방전 곡선 봉우리</h2><div class="fig"><svg id="sDvq" role="img" aria-label="방전 곡선 dV/dQ 그림"></svg></div>
+      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#8A97A0" stroke-width="2" stroke-dasharray="4 3"/></svg>신품 기준</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#D9822B" stroke-width="2.5"/></svg>측정</span><span>│ 봉우리 A, C</span></div>
+      <div id="bW" style="margin-top:4px"></div><div class="k" style="margin-top:6px">과거 충방전</div><div id="bR"></div></div>
+   </div></section>
+   <section id="modView" hidden><div class="pan on"><h2>그룹별 분석</h2><div class="scroll"><table><thead><tr><th>그룹</th><th>지금 SOH</th><th>열화 온도 확률 (0·10·25·40 °C)</th><th>열화 유형</th><th>ESS로 쓸 때</th><th>통신 백업으로 쓸 때</th></tr></thead><tbody id="mRows"></tbody></table></div>
+    <p class="k" style="margin:6px 0 0">주황 칸 = 그 용도로 쓸 때 수명이 가장 짧은 그룹. 모듈 수명은 가장 약한 그룹을 따릅니다.</p></div></section>
+   <section class="pan big" id="p4" style="display:none" aria-hidden="true"><h2><b id="b4" hidden>4</b>핵심 결과 <span class="k" id="head">앞으로의 SOH와 knee</span></h2>
     <div class="keys">
      <div class="key"><div class="lab">지금 SOH</div><div class="num" id="rN">–</div><div class="k" id="rNb"></div></div>
      <div class="key kn"><div class="lab">500 EFC 안에 knee 올 확률</div><div class="num" id="rK">–</div><div class="k" id="rKb"></div><div class="k" id="rKl" hidden></div></div>
@@ -177,28 +189,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
      <div class="nt"><b>ESS</b><span id="essN" hidden></span></div>
      <p class="k" id="eAcc"></p></div></details>
    </section>
-   <section class="pan big" id="pUse"><h2>추천 용도 <span class="k">ESS 또는 통신 백업</span></h2>
+   <section class="pan big" id="pUse"><h2>용도별 수명 예측 <span class="k" id="useH">ESS 또는 통신 백업으로 쓸 때</span></h2>
     <p class="use-v" id="useV" aria-live="polite"></p>
+    <div id="useF" hidden><div class="fig"><svg id="sUse" role="img" aria-label="ESS와 통신 백업으로 쓸 때의 SOH 예측 그림"></svg></div>
+     <div class="legend"><span><svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="#D9822B" stroke-width="3"/></svg>ESS로 쓸 때</span><span><svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="#0F7A8A" stroke-width="3"/></svg>통신 백업으로 쓸 때</span><span>✕ 예측 knee (ESS 수명 끝)</span><span>◆ 지금 용량의 80 % (백업 수명 끝)</span><span>옅은 띠 = 80 % 예측 범위</span></div></div>
     <div class="use-g" id="useG" hidden></div>
-    <details class="more" id="useD" hidden><summary>판정 방법과 한계</summary><div class="in">
+    <details class="more" id="useD" hidden><summary>판정 방법</summary><div class="in">
      <p><b>판정</b>: 예상 수명을 요구 수명으로 나눈 값을 두 용도에서 비교해, 예측 1,000회 가운데 더 많이 앞선 용도를 추천합니다. 67 % 이상 앞서면 '뚜렷'으로 표시합니다.</p>
      <p><b>제외</b>: 예상 수명(중앙값)이 5년 미만인 용도는 후보에서 뺍니다. 두 용도 모두 5년 미만이거나 지금 SOH가 70 % 미만이면 재활용 검토입니다.</p>
      <p><b>ESS</b>: 25 °C, SOC 10–90 %, 0.33C/0.33C, 하루 1회, 쉬는 SOC 50 %. 수명 끝은 예측 knee(누적 확률 50 %)입니다.</p>
-     <p><b>통신 백업</b>: 25 °C, SOC 0–100 %, 0.33C/0.33C, 10일에 1회, 쉬는 SOC 100 %. 수명 끝은 예측 SOH 곡선이 설치 시 용량의 80 %에 닿을 때입니다. 요구 수명 10년.</p>
-     <p><b>한계</b>: 두 용도 모두 모델 계산이고 실제 운전으로 확인하지 않았습니다. ESS의 knee 범위는 KIT 셀에서 실제 knee의 약 80 %가 들어오도록 맞춘 폭이며, 여전히 넓어 '뚜렷'이 아닌 추천이 있습니다. 드물게 쓰는 백업의 knee는 정할 자료가 없어 넣지 않았고, 그래서 많이 닳은 셀의 백업 수명은 길게 나올 수 있습니다. KIT 보관 시험은 595일이고 그 뒤는 외삽입니다.</p></div></details>
+     <p><b>통신 백업</b>: 25 °C, SOC 0–100 %, 0.33C/0.33C, 10일에 1회, 쉬는 SOC 100 %. 수명 끝은 예측 SOH 곡선이 설치 시 용량의 80 %에 닿을 때입니다. 요구 수명 10년.</p></div></details>
    </section>
-   <section id="cellView" class="diag"><h3 class="sec">진단 <span class="k">측정 파일에서 읽은 것</span></h3>
-   <div class="grid">
-     <div class="pan" id="p1"><h2><b>1</b>EIS 원호 맞춤</h2><div class="fig"><svg id="sNyq" role="img" aria-label="EIS 나이퀴스트 그림"></svg></div>
-      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#8A97A0" stroke-width="2" stroke-dasharray="4 3"/></svg>신품 기준</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="#D9822B"/></svg>측정</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#0F7A8A" stroke-width="2.5"/></svg>맞춘 모형</span></div>
-      <div class="read"><span>저항 R1</span><b id="oR1">–</b><span>반응 시간 τ1</span><b id="oTau">–</b><span>맞춤 오차</span><b id="oRm">–</b><span>손실 (방전 용량)</span><b id="oL">–</b></div></div>
-     <div class="pan" id="p2"><h2><b>2</b>열화 온도 확률</h2><div id="bT" style="margin-top:8px"></div><div class="k" id="tNote" style="margin-top:6px"></div></div>
-     <div class="pan" id="p3"><h2><b>3</b>방전 곡선 봉우리</h2><div class="fig"><svg id="sDvq" role="img" aria-label="방전 곡선 dV/dQ 그림"></svg></div>
-      <div class="legend"><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#8A97A0" stroke-width="2" stroke-dasharray="4 3"/></svg>신품 기준</span><span><svg width="16" height="8"><line x1="0" y1="4" x2="16" y2="4" stroke="#D9822B" stroke-width="2.5"/></svg>측정</span><span>│ 봉우리 A, C</span></div>
-      <div id="bW" style="margin-top:4px"></div><div class="k" style="margin-top:6px">과거 충방전</div><div id="bR"></div></div>
-   </div></section>
-   <section id="modView" hidden><div class="pan on"><h2>그룹별 분석</h2><div class="scroll"><table><thead><tr><th>그룹</th><th>지금 SOH</th><th>열화 온도 확률 (0·10·25·40 °C)</th><th>가장 유력</th><th>앞으로 1,000회 뒤</th><th>knee 확률 (500 · 1,000 EFC 안)</th></tr></thead><tbody id="mRows"></tbody></table></div>
-    <p class="k" style="margin:6px 0 0">주황 칸 = 1,000회 뒤 SOH가 가장 낮은 그룹, knee가 가장 먼저 올 그룹 · 핵심 결과의 knee 확률과 추천 용도는 knee가 가장 먼저 올 그룹 기준</p></div></section>
   </main>
  </div>
  <div class="status" role="status"><span id="st">준비. 데이터를 네모 칸에 놓으세요.</span><span class="prog"><i id="pg"></i></span><span class="r">KIT LG HG2 자료로 만든 모델</span></div>
@@ -451,6 +452,7 @@ function analyseData(s,Na,par){const d0=readEis(s.eis),c0=readDis(s.dis),qmax=Ma
  const d={...d0,re:d0.re.map(v=>v*pu),im:d0.im.map(v=>v*pu)},c={q:c0.q.map(v=>v/pu),v:c0.v};
  const fz=feats(c.q,c.v);fz.noC=!isFinite(fz.QC);const La=Math.min(Math.max(1-fz.Qend/BASE.Qend,.005),.5);return{d,c,fz,La,Na,par:pu,parFixed:fixed}}
 function finish(A,pf){const x=[pf[2]-pRef[2],-N1*(pf[3]-pRef[3])],I={La:A.La,Na:A.Na,L:A.La,x,xd:A.fz.noC?null:[A.fz.QA-BASE.QA,A.fz.S-BASE.S,A.fz.tail-BASE.tail,A.fz.yA-BASE.yA]};return{...A,pf,x,I,wE:weights(I,{eis:1}),w:weights(I,{eis:1,dva:1,speed:1})}}
+const typeOf=p=>{const c=p[0]+p[1];return c>=.5?`저온형 (${Math.round(100*c)} %)`:`고온형 (${Math.round(100*(1-c))} %)`};
 const pT=w=>TS.map(T=>H.reduce((a,h,i)=>a+(h.T==T?w[i]:0),0)),pW=w=>['A','B','C'].map(k=>H.reduce((a,h,i)=>a+(h.lim==k?w[i]:0),0)),pR=w=>RATES.map(rr=>H.reduce((a,h,i)=>a+(Math.abs(h.chg-rr[0])<.05&&Math.abs(h.dis-rr[1])<.05?w[i]:0),0));
 /* 입력(BMS 이력)으로 정해진 차원은 확률 막대 대신 '입력한 이력과 맞는 조건'으로 표시 */
 function inTxt(k){if(!MIX)return'';const pc=v=>Math.round(100*v),ls=a=>{a=a.filter(x=>x[1]>0);return a.length==1?a[0][0]:a.map(x=>`${x[0]} ${pc(x[1])} %`).join(' · ')};
@@ -466,12 +468,12 @@ async function runCell(){const s=ST.slots[0],Na=+$('efc').value,par=Math.max(1,+
  const note=`손실 ${(100*A.La).toFixed(1)} %p에서 R1 ${F.x[0]>=0?'+':''}${(100*(Math.exp(F.x[0])-1)).toFixed(0)} %, τ1 ×${Math.exp(F.x[1]/N1).toFixed(1)}. 같은 손실이면 고온에서 열화된 셀일수록 τ1이 더 늘어납니다.`;
  setStatus('2/4 과거 온도 확률 계산 중…',.35);await sleep(60);$('p2').classList.add('on');if(!fixedBox($('bT'),'T'))bars($('bT'),pT(F.wE).map((p,i)=>[TS[i]+' °C',p,0]));$('tNote').innerHTML=note+(MIX&&MIX.T?'<br>과거 온도는 EIS 확률 대신 입력한 이력을 씁니다.':'<br>지금은 EIS만으로 낸 확률입니다.');await sleep(450);
  setStatus('3/4 방전 곡선 미분, 봉우리 찾는 중…',.55);if(A.fz.noC)$('tNote').innerHTML+='<br><b style="color:var(--red)">방전 곡선에서 봉우리 C를 찾지 못해 SOC 범위 확률은 빼고 계산합니다.</b>';$('p3').classList.add('on');ST.feat=A.fz;ST.dvShow=false;drawDvq();await sleep(150);ST.dvShow=true;drawDvq();await sleep(200);
- if(!fixedBox($('bW'),'W'))bars($('bW'),pW(F.w).map((p,i)=>[['0–100 %','10–100 %','10–90 %'][i],p,0]),'sm');if(!fixedBox($('bR'),'R'))bars($('bR'),pR(F.w).map((p,i)=>[RN[i],p,0]),'sm');if(!fixedBox($('bT'),'T'))bars($('bT'),pT(F.w).map((p,i)=>[TS[i]+' °C',p,0]));$('tNote').innerHTML=note+'<br><b>최종</b> = EIS × 방전 곡선 × 닳은 속도 × 아직 knee 전';await sleep(250);
+ if(!fixedBox($('bW'),'W'))bars($('bW'),pW(F.w).map((p,i)=>[['0–100 %','10–100 %','10–90 %'][i],p,0]),'sm');if(!fixedBox($('bR'),'R'))bars($('bR'),pR(F.w).map((p,i)=>[RN[i],p,0]),'sm');if(!fixedBox($('bT'),'T'))bars($('bT'),pT(F.w).map((p,i)=>[TS[i]+' °C',p,0]));$('tNote').innerHTML=note+`<br><b style="color:var(--ink);font-size:var(--fs)">${typeOf(pT(F.w))}</b>`;await sleep(250);
  setStatus('4/4 48가지 과거를 섞어 앞날 그리는 중…',.8);$('p4').classList.add('on');ST.blocks=[F];await frame();future(true);await useRun()}
 async function runModule(){ST.noC=[];ST.parFix=[];const Na=+$('efc').value,par=Math.max(1,+$('par').value||1);if(!Na)throw new Error('BMS 누적 사용량(EFC)을 넣어 주세요.');const n=ST.slots.length;ST.blocks=[];
  $('mRows').innerHTML=ST.slots.map((s,i)=>`<tr class="pend" id="mr${i}"><td>그룹 ${i+1}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`).join('');$('p4').classList.remove('on');
  for(let i=0;i<n;i++){setStatus(`그룹 ${i+1}/${n}: EIS 원호 맞춤 → 온도 확률 → 봉우리`,i/n*.85);setBusy(true,`분석 중 · 그룹 ${i+1}/${n}`);$('mr'+i).className='run';await frame();const A=analyseData(ST.slots[i],Na,par);let ff=fitFull(A.d,[pRef.slice()],1200);if(ff.f>.02)ff=fitFull(A.d,[ff.x,pRef.map((v,j)=>j==3?v-1.2:v)],1200);const pf=ff.x,F=finish(A,pf);ST.blocks.push(F);if(A.fz.noC)(ST.noC=ST.noC||[]).push(i+1);if(A.parFixed)(ST.parFix=ST.parFix||[]).push(`그룹 ${i+1}→${A.par}`);
-  const p=pT(F.w),best=p.indexOf(Math.max(...p));const tr=$('mr'+i);tr.className='';tr.cells[1].textContent=(100*(1-A.La)).toFixed(1)+' %';if(MIX&&MIX.T){tr.cells[2].textContent='입력한 이력 사용';tr.cells[3].textContent='입력한 이력과 맞는 조건: '+inTxt('T')}else{tr.cells[2].innerHTML=`<span class="mini"><u>${p.map(v=>`<i style="height:${Math.max(2,22*v)}px" title="${Math.round(100*v)}%"></i>`).join('')}</u></span> ${p.map(v=>Math.round(100*v)).join('·')}`;tr.cells[3].textContent=`${TS[best]} °C (${Math.round(100*p[best])}%)`}}
+  const p=pT(F.w),best=p.indexOf(Math.max(...p));const tr=$('mr'+i);tr.className='';tr.cells[1].textContent=(100*(1-A.La)).toFixed(1)+' %';if(MIX&&MIX.T){tr.cells[2].textContent='입력한 이력 사용';tr.cells[3].textContent='입력한 이력과 맞는 조건: '+inTxt('T')}else{tr.cells[2].innerHTML=`<span class="mini"><u>${p.map(v=>`<i style="height:${Math.max(2,22*v)}px" title="${Math.round(100*v)}%"></i>`).join('')}</u></span> ${p.map(v=>Math.round(100*v)).join('·')}`;tr.cells[3].textContent=typeOf(p)}}
  setStatus('모듈 곡선 계산 중…',.9);setBusy(true,'분석 중 · 모듈 곡선');await frame();$('p4').classList.add('on');future(true);await useRun()}
 async function analyse(){useReset();setHM();setBusy(true,'분석 중');$('run').disabled=true;$('gen').disabled=true;$('reveal').disabled=true;$('truth').className='truth';$('lgT').hidden=true;ST.showTruth=false;
  try{ST.mode=='cell'?await runCell():await runModule();setStatus(('끝.')+(ST.parFix&&ST.parFix.length?` 병렬 셀 수가 파일과 안 맞아 파일 기준으로 고쳐 계산했습니다(${ST.parFix.join(', ')}).`:'')+(ST.mode=='mod'&&ST.noC&&ST.noC.length?` 그룹 ${ST.noC.join(', ')}에서 방전 곡선 봉우리 C를 찾지 못해, 그 그룹은 SOC 범위 확률을 빼고 계산했습니다.`:'')+(ST.hmDrop?' 과거 충전·방전 속도 짝이 KIT 조건에 없어 방전 속도는 뺐습니다.':''),1);$('reveal').disabled=!(ST.truth||ST.real)||ST.stale}catch(e){setStatus(e.message,0)}finally{$('run').disabled=false;$('gen').disabled=false;setBusy(false)}}
@@ -525,7 +527,7 @@ function future(reset){{const f=F_();$('fLow').hidden=!(f.T===40&&bgrp(40,f.R,f.
  $('rS').textContent=ip(r.med).toFixed(1)+' %';$('rSb').textContent=`누적 ${Math.round(Na+1000).toLocaleString()}회 시점 · 80 % 범위 ${ip(r.lo).toFixed(1)}–${ip(r.hi).toFixed(1)} % · 반폭 ±${((ip(r.hi)-ip(r.lo))/2).toFixed(1)} %p (반폭: (q90 − q10)/2)`+(r.knee[1]<1000?' · 그 전에 knee가 올 수 있음':'');
  kneeOut(F,mod);$('rL').textContent=(1e4*r.slope).toFixed(1);
  const sohs=ST.blocks.map(b=>100*(1-b.La));/* 2026-12-10 soh_offset base: 손실 2–12 % 점검, 25·40 °C 완속(ESS형) 치우침 +2.32 %p(L3) */$('sLow').hidden=!(Math.max(...ST.blocks.map(b=>b.La))<.12&&F.T>=25&&RATES[F.R][0]<.5);$('rN').textContent=Math.min(...sohs).toFixed(1)+' %';$('rNb').textContent=mod?`그룹 ${sohs.map(v=>v.toFixed(1)).join(' · ')}`:`누적 ${Na.toLocaleString()}회`;
- if(mod)ST.res.forEach((q,i)=>{const tr=$('mr'+i);if(!tr)return;tr.cells[4].textContent=ip(q.med).toFixed(1)+' %';{const p0=q.kcdf?q.kcdf(KWARN.H):NaN,p1=q.kcdf?q.kcdf(1000):NaN,gg=ST.kp.g;tr.cells[5].textContent=Math.round(100*kcalP(p0,KWARN.H))+' % · '+Math.round(100*p1)+' %'+(gg>=0&&p0>=KWARN.ps[gg]?' · 경고':'')}tr.className='';tr.cells[4].className=i==cap?'wk':'';tr.cells[5].className=i==wi?'wk':''});
+ 
  const sw=Math.max(...ST.blocks.map(b=>pT(b.w).reduce((a,p,i)=>a+(TS[i]!=F.T?p:0),0)));$('warnB').hidden=!(sw>.05);$('warn').textContent=sw>.05?(MIX&&MIX.T?'입력한 과거 온도가 앞으로 온도와 다릅니다.':`과거 온도가 앞으로 온도와 다를 확률은 최대 ${Math.round(100*sw)} %입니다.`)+' 과거에 쌓인 손상에 앞으로의 손상을 더해 계산하며, 조건을 바꾼 HG2 셀로는 확인하지 못했습니다.':'';
  {const DoD={A:1,B:.9,C:.8}[F.W],hpe=1/RATES[F.R][0]+1/RATES[F.R][1],e=mod?(()=>{const j=ST.res.map((q,i)=>i).sort((a,b)=>ST.res[a].t80[1]-ST.res[b].t80[1])[0];return{q:ST.res[j].t80,b:j,pre:ST.res[j].pre80}})():{q:r.t80,b:0,pre:ST.res[0].pre80},q=e.q,f=v=>Math.round(v).toLocaleString(),cur=Math.min(...ST.blocks.map(b=>100*(1-b.La)));
  if(cur<=tg){$('eE').textContent='이미 도달';$('eEb').textContent=`지금 SOH ${cur.toFixed(1)} %`;$('eEd').textContent='';$('eC').textContent='–';$('eCb').textContent='';$('eH').textContent='–';$('eHb').textContent=''}
@@ -604,18 +606,28 @@ document.addEventListener('drop',e=>{e.preventDefault();$('dz').classList.remove
 TON=$('tOn').checked;syncTu();[...MIXID,'hW','hTu'].forEach(id=>$(id).addEventListener('change',()=>{setHM();if(ST.blocks&&ST.blocks.length&&!ST.stale){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false);setStatus('BMS 과거 조건을 바꿨습니다. 과거 온도 막대까지 다시 그리려면 분석 ▶을 누르세요.'+(ST.hmDrop?' 과거 충전·방전 속도 짝이 KIT 조건에 없어 방전 속도는 뺐습니다.':''),1)}}));$('tOn').addEventListener('change',e=>{TON=e.target.checked;if(ST.blocks&&ST.blocks.length){ST.blocks.forEach(b=>{b.wE=weights(b.I,{eis:1});b.w=weights(b.I,{eis:1,dva:1,speed:1})});future(false)}});
 /* 2026-12-15 추천 용도: 조건과 요구 수명은 팀원이 정한 값. 끝 기준은 ESS = 예측 knee, 백업 = 0.8 × 입고 SOH(knee 제외). 팀원의 확정 규칙: SOH 70 % 미만 재활용 → 중앙 5년 미만 용도 제외 → 같은 뽑기끼리 (수명 ÷ 요구 수명)을 비교해 더 많이 이긴 용도, 67 % 이상이면 뚜렷 (use_select/rule_c.js). KW = 무릎 범위 폭 맞춤: 실제 무릎의 80 %를 담는 폭(뽑기의 14.5–85.5 %, recal2) */
 const USES={ess:{F:{T:25,W:'C',R:0},cpd:1,sr:.5,req:7},bak:{F:{T:25,W:'A',R:0},cpd:.1,sr:1,req:10}},USEY=30,USEMIN=5,KW=.826,USEN={ess:'ESS',bak:'통신 백업'};
-function useCalc(b){const keep=[ESS,HRS.f],soh=1-b.I.La,o={soh};try{for(const k in USES){const u=USES[k];ESS={cpd:u.cpd,h:24/u.cpd,sr:u.sr,srOut:false};HRS.f=Math.min(ESS.h,HMAX);const q=predict({...b.I,n:1000,tgt:80*soh},b.w,u.F,USEY*365*u.cpd),d=Array.from(k=='ess'?q.drK:q.drC,v=>Math.min(v/(u.cpd*365),USEY));if(k=='ess'){const m=qt(d.slice().sort((x,y)=>x-y),.5);for(let i=0;i<d.length;i++)d[i]=m*Math.pow(Math.max(d[i],1e-6)/m,KW)}const s=d.slice().sort((x,y)=>x-y);o[k]={d,lo:qt(s,.1),m:qt(s,.5),hi:qt(s,.9)};o[k].f=o[k].m/u.req}}finally{ESS=keep[0];HRS.f=keep[1]}
- const N=o.ess.d.length;let n=0;for(let i=0;i<N;i++)n+=o.bak.d[i]/USES.bak.req>o.ess.d[i]/USES.ess.req;const wb=n/N,okE=o.ess.m>=USEMIN,okB=o.bak.m>=USEMIN;delete o.ess.d;delete o.bak.d;
- o.pick=soh<.7||!okE&&!okB?null:!okE?'bak':!okB?'ess':wb>.5?'bak':'ess';o.out=okE&&!okB?'bak':okB&&!okE?'ess':null;o.win=o.pick=='bak'?wb:1-wb;o.clear=o.win>=.67;return o}
-function useReset(){$('pUse').classList.remove('on');$('useV').innerHTML='';$('useG').hidden=$('useD').hidden=true}
-async function useRun(){if(!ST.blocks||!ST.blocks.length)return;$('useV').textContent='용도별 수명 계산 중…';await frame();try{const o=useCalc(ST.blocks[ST.blocks.length>1?ST.kneeB||0:0]),yr=v=>v>=USEY?USEY+'년 이상':v.toFixed(1)+'년',short=k=>o[k].f<1?` · 요구 ${USES[k].req}년 미달`:'';
+function useCalc(b){const keep=[ESS,HRS.f],soh=1-b.I.La,o={soh};try{for(const k in USES){const u=USES[k];ESS={cpd:u.cpd,h:24/u.cpd,sr:u.sr,srOut:false};HRS.f=Math.min(ESS.h,HMAX);const q=predict({...b.I,n:1000,tgt:80*soh},b.w,u.F,USEY*365*u.cpd),d=Array.from(k=='ess'?q.drK:q.drC,v=>Math.min(v/(u.cpd*365),USEY));if(k=='ess'){const m=qt(d.slice().sort((x,y)=>x-y),.5);for(let i=0;i<d.length;i++)d[i]=m*Math.pow(Math.max(d[i],1e-6)/m,KW)}const s=d.slice().sort((x,y)=>x-y);o[k]={d,s,g:q.g.map(v=>v/(365*u.cpd)),med:q.med,b0:q.lo,b1:q.hi,lo:qt(s,.1),m:qt(s,.5),hi:qt(s,.9)};o[k].f=o[k].m/u.req}}finally{ESS=keep[0];HRS.f=keep[1]}
+ return useJudge(o)}
+function useJudge(o){const N=o.ess.d.length;let n=0;for(let i=0;i<N;i++)n+=o.bak.d[i]/USES.bak.req>o.ess.d[i]/USES.ess.req;const wb=n/N,okE=o.ess.m>=USEMIN,okB=o.bak.m>=USEMIN;
+ o.pick=o.soh<.7||!okE&&!okB?null:!okE?'bak':!okB?'ess':wb>.5?'bak':'ess';o.out=okE&&!okB?'bak':okB&&!okE?'ess':null;o.win=o.pick=='bak'?wb:1-wb;o.clear=o.win>=.67;return o}
+/* 용도별 SOH 곡선: ESS는 예측 knee까지, 백업은 지금 용량의 80 %까지 */
+function drawUse(){const s=$('sUse'),o=ST.use,W=s.clientWidth,Hh=s.clientHeight;if(!o||!W)return;const xm=Math.min(USEY,Math.max(12,Math.ceil(Math.max(o.ess.m,o.bak.m)+2))),y0=Math.floor((100*Math.min(o.ess.soh,o.bak.soh)*.8-3)/5)*5,A=axes(W,Hh,{l:46,r:16,t:26,b:38},[0,xm],[y0,100],'지금부터 사용 기간 (년)','SOH (%)',8,6),X=A.X,Y=A.Y;let h=A.s;
+ const at=(u,a,x)=>{let j=1;while(j<u.g.length-1&&u.g[j]<x)j++;const f=Math.min(Math.max((x-u.g[j-1])/(u.g[j]-u.g[j-1]),0),1);return u[a][j-1]+f*(u[a][j]-u[a][j-1])},cl=v=>Math.max(v,y0);
+ for(const[k,c]of[['bak','#0F7A8A'],['ess','#D9822B']]){const u=o[k],e=Math.min(u.m,xm),xs=[...u.g.filter(v=>v<e),e],p=a=>xs.map(x=>[X(x),Y(cl(at(u,a,x)))].map(v=>v.toFixed(1)).join(','));h+=`<polygon points="${p('b1').concat(p('b0').reverse()).join(' ')}" fill="${c}" opacity=".15"/><polyline points="${p('med').join(' ')}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`}
+ for(const[k,c]of[['ess','#D9822B'],['bak','#0F7A8A']]){const q=USES[k].req;if(q<=xm)h+=`<line x1="${X(q)}" x2="${X(q)}" y1="${Y(100)}" y2="${Y(y0)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${X(q)}" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${USEN[k]} 요구 ${q}년</text>`}
+ const mk=(k,c)=>{const u=o[k];if(u.m>xm)return'';const x=X(u.m),y=Y(cl(at(u,'med',u.m))),lb=`${USEN[k]} ${u.m.toFixed(1)}년`,up=k=='ess';return(up?`<path d="M${x-7} ${y-7}L${x+7} ${y+7}M${x+7} ${y-7}L${x-7} ${y+7}" stroke="var(--card)" stroke-width="7"/><path d="M${x-7} ${y-7}L${x+7} ${y+7}M${x+7} ${y-7}L${x-7} ${y+7}" stroke="${c}" stroke-width="4"/>`:`<path d="M${x} ${y-9}L${x+9} ${y}L${x} ${y+9}L${x-9} ${y}Z" fill="${c}" stroke="var(--card)" stroke-width="2"/>`)+`<text x="${x}" y="${up?y-18:y+28}" text-anchor="middle" font-size="16" font-weight="700" fill="${c}" stroke="var(--card)" stroke-width="4" paint-order="stroke">${lb}</text>`};
+ h+=mk('ess','#C06A14')+mk('bak','#0F7A8A')+`<circle cx="${X(0)}" cy="${Y(100*o.soh)}" r="6" fill="var(--ink)"/>`;s.innerHTML=h}
+function useReset(){$('pUse').classList.remove('on');$('useV').innerHTML='';$('useG').hidden=$('useD').hidden=$('useF').hidden=true;ST.use=null;$('useH').textContent='ESS 또는 통신 백업으로 쓸 때'}
+async function useRun(){if(!ST.blocks||!ST.blocks.length)return;$('useV').textContent='용도별 수명 계산 중…';await frame();try{const mod=ST.mode!='cell',R=[];for(const b of ST.blocks){const z=useCalc(b);z.ess.soh=z.bak.soh=z.soh;R.push(z);if(mod)await frame()}
+ let o=R[0];if(mod){const wk=k=>R.map((_,i)=>i).sort((a,b)=>R[a][k].m-R[b][k].m)[0],a=wk('ess'),b=wk('bak');o=useJudge({soh:Math.min(...R.map(z=>z.soh)),ess:R[a].ess,bak:R[b].bak});o.gE=a;o.gB=b;R.forEach((z,i)=>{const c=$('mr'+i).cells;for(const[j,k,w]of[[4,'ess',a],[5,'bak',b]]){c[j].textContent=z[k].m.toFixed(1)+'년';c[j].className=i==w?'wk':''}});$('useH').textContent=`가장 약한 그룹 기준 · ESS 그룹 ${a+1}, 통신 백업 그룹 ${b+1}`}
+ const yr=v=>v>=USEY?USEY+'년 이상':v.toFixed(1)+'년',short=k=>o[k].f<1?` · 요구 ${USES[k].req}년 미달`:'';
  $('useV').innerHTML=!o.pick?`<b>재활용 검토</b>${o.soh<.7?'지금 SOH 70 % 미만':'두 용도 모두 예상 수명 5년 미만'}`:`<b>${USEN[o.pick]}</b>예측의 ${Math.round(100*o.win)} %에서 우세${o.clear?' · 뚜렷':''}${o.out?` · ${USEN[o.out]}는 5년 미만으로 제외`:''}${short(o.pick)}`;
  const mx=2,pc=v=>Math.min(100*v/mx,100);$('useG').innerHTML=['ess','bak'].map(k=>{const x=o[k],q=USES[k].req;return`<div class="use-r ${o.pick==k?'on':''}"><b>${USEN[k]}</b><div class="bx" role="img" aria-label="${USEN[k]} 예상 수명 ${yr(x.m)}, 요구 ${q}년"><i style="width:${pc(x.f)}%"></i><s style="left:${pc(1)}%"></s></div><div class="yr"><b>${yr(x.m)}</b> / 요구 ${q}년<span>80 % 범위 ${yr(x.lo)} – ${yr(x.hi)}</span></div></div>`}).join('')+'<div class="use-k"><em>│ 요구 수명</em></div>';
- $('useG').hidden=$('useD').hidden=false;$('pUse').classList.add('on');ST.use=o}catch(x){$('useV').textContent='계산하지 못했습니다: '+x.message}}
+ $('useG').hidden=$('useD').hidden=$('useF').hidden=false;$('pUse').classList.add('on');ST.use=o;drawUse()}catch(x){$('useV').textContent='계산하지 못했습니다: '+x.message}}
 $('run').addEventListener('click',analyse);$('reveal').addEventListener('click',reveal);$('fT').addEventListener('input',()=>future(false));['fW','fR','tgt','fH','fCpd','fSr'].forEach(id=>$(id).addEventListener('change',()=>future(false)));document.querySelectorAll('.esp').forEach(b=>b.addEventListener('click',()=>{$('fT').value=b.dataset.t;$('vT').textContent=b.dataset.t+' °C';$('fW').value='C';$('fR').value='0';$('fCpd').value=b.dataset.c;$('fSr').value='50';$('fH').value='';future(false)}));$('hH').addEventListener('input',()=>{const e=$('hH');delete e.dataset.auto;e.dataset.user='1'});['hD0','hD1'].forEach(id=>$(id).addEventListener('change',autoH,true));
 $('tCell').addEventListener('click',()=>setMode('cell'));$('tMod').addEventListener('click',()=>setMode('mod'));
 
-const ro=new ResizeObserver(()=>{drawNyq(ST.pf);drawDvq();drawMain();drawKc()});['sNyq','sDvq','sMain','sKc'].forEach(id=>ro.observe($(id)));drawDvq();renderSlots();
+const ro=new ResizeObserver(()=>{drawNyq(ST.pf);drawDvq();drawMain();drawKc();drawUse()});['sNyq','sDvq','sMain','sKc','sUse'].forEach(id=>ro.observe($(id)));drawDvq();renderSlots();
 window.__gui={virtualCell,virtualModule,ST,predict,weights,fitFull,analyseData,finish,readEis,pRef,T0:window.__t0};
 const hs=location.hash;if(hs=='#auto'||hs=='#automod'){if(hs=='#automod')setMode('mod');seedFix=4242;$('gen').click();analyse().then(()=>reveal())}
 if(hs=='#dump'){const o={cells:[],module:null};for(const [T,W,R,sd] of [['0','B','1',11],['25','B','1',22],['40','A','1',33]]){$('gT').value=T;$('gW').value=W;$('gR').value=R;const v=virtualCell(sd);o.cells.push({T,W,R,Na:v.Na,eis:v.blocks[0].eisCsv,dis:v.blocks[0].disCsv})}o.c200=[];for(const [T,W,R,sd] of [['10','B','1',51],['25','B','1',56],['40','B','1',53]]){$('gT').value=T;$('gW').value=W;$('gR').value=R;const v=virtualCell(sd,200);o.c200.push(v?{T,W,R,Na:v.Na,La:v.blocks[0].La,eis:v.blocks[0].eisCsv,dis:v.blocks[0].disCsv}:{T,W,R,fail:1})}
